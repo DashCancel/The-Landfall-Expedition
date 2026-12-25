@@ -47,7 +47,7 @@ nav{width:100%;border-bottom:1px solid var(--line)}
   <div class="head"><h1 id="name">The Landfall Expedition</h1><div id="day">Week 1</div></div>
   <p id="pitch" class="soft" style="max-width:65ch;margin-top:6px">Several groups, one camp, one map.</p>
   <div class="head" style="margin-top:8px">
-    <nav aria-label="Pages"><a href="#home">Base camp</a><a href="#week">This week</a><a href="#dial">Pale Dial</a><a href="#map">Map</a><a href="#threats">Threats</a><a href="#morale">Morale</a><a href="#groups">Groups</a><a href="#projects">Projects</a><a href="#upgrades">Upgrades</a><a href="#reports">Reports</a><a href="#ledger">Ledger</a><a href="#dm" class="dmonly">DM notes</a></nav>
+    <nav aria-label="Pages"><a href="#home">Base camp</a><a href="#week">This week</a><a href="#dial">Pale Dial</a><a href="#map">Map</a><a href="#threats">Threats</a><a href="#morale">Morale</a><a href="#groups">Groups</a><a href="#projects">Projects</a><a href="#upgrades">Upgrades</a><a href="#reports">Reports</a><a href="#ledger">Ledger</a><a href="#events" class="dmonly">Events</a><a href="#dm" class="dmonly">DM notes</a></nav>
     <div class="row edit"><label for="me" class="soft">Acting as</label><select id="me"></select><button data-open="take">Take supplies</button><button data-open="bring">Bring back</button><button data-open="store">Add a supply</button><button data-open="camp">Settings</button><button id="peek">View as a player</button></div>
   </div>
 </header>
@@ -80,7 +80,7 @@ body.dm .job{grid-template-columns:minmax(0,1.5fr) minmax(150px,.8fr) 290px}
   <p class="soft" style="max-width:68ch">One session is one week. Between sessions the camp works, eats and waits. Decide together where the workforce goes, then the week is rolled.</p>
   <div id="wEvents" class="grid"></div>
   <div id="wCrews"></div>
-  <div class="row edit" style="margin-top:12px"><button data-open="found">Workforce gained</button><button data-open="lost">Workforce lost</button></div>
+  <div class="row edit" style="margin-top:12px"><button data-open="found">Workforce gained</button><button data-open="lost">Workforce lost</button><button data-open="job">Add a job</button></div>
   <div id="wJobs" style="margin-top:14px"></div>
   <div id="wNight"></div>
   <h3>What the week should bring</h3><p class="soft">If no die goes wrong. Production comes in before the camp eats.</p><div class="scroll"><table id="wTable"></table></div>
@@ -101,7 +101,6 @@ body.dm .job{grid-template-columns:minmax(0,1.5fr) minmax(150px,.8fr) 290px}
    <li>Two or more crews at rest raise morale by 1. Each supply that runs short lowers it by 1, and so does a week when any crew is lost.</li>
    <li>At morale 3 or less, two crews refuse to work. At 8 or more, volunteers add one extra crew.</li>
    <li>More hands mean more mouths: the camp eats more as the workforce grows, and less as it shrinks.</li></ul></details>
-  <details id="deck" hidden><summary>Event table and jobs (DM only)</summary><button class="edit" data-open="event" style="margin-bottom:12px">Add an event</button> <button class="edit" data-open="job">Add a job</button><div id="events"></div></details>
 </div></section>
 
 <style>
@@ -180,6 +179,28 @@ details{border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:700;
 <section id="ledger" class="page band" hidden><div class="wrap"><h2>Supply ledger</h2><p class="soft">Stock and the calendar are worked out from these entries. Undoing one puts everything back.</p><div id="log"></div><button id="more" class="txt" hidden>Show all entries</button></div></section>
 
 <style>
+.evbar{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:10px;margin-block:16px 10px}.evbar label{display:grid;gap:4px;font-weight:700}.evbar :is(input,select){width:100%;font-weight:400}
+.evrow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) 176px;gap:10px 32px;padding:20px 0;border-top:1px solid var(--line)}
+.evrow p{overflow-wrap:anywhere}.evrow .tell{white-space:pre-line;margin-block:4px 6px;max-width:60ch}.evrow small{display:block;font-size:15px;color:var(--soft)}
+.evrow .does{display:grid;gap:10px;align-content:start}.evrow .does>div{border-left:2px solid var(--line);padding-left:12px}
+.evrow .acts{display:grid;gap:6px;align-content:start}.evrow .acts .row{gap:0 14px}
+.evrow.out h3,.evrow.out .tell,.evrow.out .does{opacity:.6}
+@media(max-width:900px){.evrow{grid-template-columns:minmax(0,1fr)}.evrow .acts{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}.evbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="events" class="page band dmonly" hidden><div class="wrap">
+  <div class="head"><h2>Events</h2><button class="go edit" data-open="event">Add an event</button></div>
+  <p class="soft" id="evNow" style="max-width:68ch"></p>
+  <div class="evbar">
+    <label>Search<input type="search" id="evFind" placeholder="Name, text or effect"></label>
+    <label>Type<select id="evKind"><option value="">All types</option><option value="choice">With a choice</option><option value="plain">Without a choice</option></select></label>
+    <label>Status<select id="evState"><option value="">Any status</option><option value="now">Can be drawn now</option><option value="off">Out of the draw</option><option value="new">Never played</option><option value="played">Already played</option><option value="low">Low morale only</option><option value="high">High morale only</option></select></label>
+    <label>Order<select id="evSort"><option value="name">By name</option><option value="last">Last played first</option></select></label>
+  </div>
+  <p class="soft" id="evCount" role="status"></p>
+  <div id="evRows"></div>
+</div></section>
+
+<style>
 .notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px;margin-block:14px 34px}
 .notes .card p{white-space:pre-line;overflow-wrap:anywhere}.now{outline:2px solid var(--ink)}
 </style>
@@ -249,7 +270,7 @@ function intro(){if(ready.has('all'))say('')}
 function asDM(on){admin=on;document.body.classList.toggle('dm',on);draw();route();intro()}
 function route(){
   let p=location.hash.slice(1);const ps=[...document.querySelectorAll('.page')];
-  if(!ps.some(x=>x.id===p)||(p==='dm'&&!admin))p='home';
+  if(!ps.some(x=>x.id===p)||(!admin&&$(p).classList.contains('dmonly')))p='home';
   ps.forEach(x=>x.hidden=x.id!==p);$('pitch').hidden=p!=='home';
   document.querySelectorAll('nav a').forEach(a=>{const on=a.hash==='#'+p;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(on)a.parentNode.scrollLeft=a.offsetLeft-a.parentNode.offsetLeft-60});
   scrollTo(0,0);
@@ -322,8 +343,7 @@ function draw(){
   const m=morale();$('moraleBox').className=m<=3?'bad':'';
   $('moraleBox').innerHTML=`<div class="row" style="align-items:baseline"><span id="mood">${m}</span><span class="soft">of 10, ${mood(m).toLowerCase()}</span></div><div class="pips">${[...Array(10)].map((_,i)=>`<i class="${i<m?'y':''}"></i>`).join('')}</div><p class="soft">${m<=3?'Low morale brings worse events.':'It rises and falls with what the groups achieve and lose. Running short of a weekly supply lowers it.'}</p>`;
   const mv=byTime().filter(e=>n(e.morale)).reverse().slice(0,5);$('moved').innerHTML=mv.length?'<h3>What moved it lately</h3>'+mv.map(e=>`<div class="log"><span class="soft">Week ${n(e.day)}</span><div><b>${esc(gname(e.by))}</b>: ${esc(e.why)}</div><b>${e.morale>0?'+':'−'}${Math.abs(n(e.morale))}</b></div>`).join(''):'';
-  drawWeek();$('deck').hidden=!admin;
-  $('events').innerHTML=S.events.map(e=>`<div class="ev"><b>${esc(e.name)}</b> <span class="soft">${WHEN[e.when]||WHEN.any}</span><p>${esc(e.text)}</p><p class="soft">${esc(evLong(e))||'No automatic effect'}</p>${btn('event',e.id,'Edit','txt')}</div>`).join('')||empty('No events yet.');
+  drawWeek();drawEvents();
   $('tree').innerHTML='<svg aria-hidden="true"></svg>'+[1,2,3].map(t=>`<div>${S.techs.filter(x=>n(x.tier)===t).map(x=>{
     const d=done(x),miss=wants(x).filter(w=>!done(w)),cost=Object.entries(x.cost||{}).filter(([,v])=>n(v)>0);
     return`<article class="card tech ${d?'done':miss.length?'shut':''}" data-tech="${esc(x.id)}"><h3>${esc(x.name)}</h3><p>${esc(x.effect)}</p>${guardText(x)}${x.cutRes&&n(x.cut)?`<p class="soft">Weekly ${esc(by('resources',x.cutRes)?.name||'supply')} use falls by ${fmt(n(x.cut))}</p>`:''}<p class="soft">${d?'<b>Unlocked</b>':'Costs '+(cost.map(([r,v])=>fmt(n(v))+' '+esc(by('resources',r)?.name||'removed supply')).join(', ')||'nothing')}</p>${miss.length?`<p class="soft">Needs ${miss.map(w=>esc(w.name)).join(' and ')}</p>`:''}<div class="row">${d||miss.length?'':btn('study',x.id,'Unlock','go')}${btn('tech',x.id,'Edit')}</div></article>`}).join('')}</div>`).join('');
@@ -356,17 +376,17 @@ const evs=()=>P().events.map(flat);
 const undecided=()=>P().events.filter(e=>e.options?.length&&!e.options[e.pick]);
 // How worn a job is, 0 to 3, from the weeks played so far
 const wear=j=>n(j.strain)<1?0:byTime().filter(e=>e.work&&e.tired).reduce((a,e)=>clamp(a+((e.work.find(x=>x.job===j.id)?.rolls.length||0)>=n(j.strain)?1:-1),0,3),0);
-const evList=()=>[...S.events].sort((a,b)=>!!b.options?.length-!!a.options?.length||String(a.name).localeCompare(b.name)).map(e=>['e:'+e.id,e.name,e.options?.length?'With a choice':'Without a choice']);
+const evList=()=>[...S.events].sort((a,b)=>!!a.off-!!b.off||!!b.options?.length-!!a.options?.length||String(a.name).localeCompare(b.name)).map(e=>['e:'+e.id,e.name,e.off?'Out of the draw':e.options?.length?'With a choice':'Without a choice']);
 // What the picked event does, shown under the list it is picked from
 function showEvent(){
   document.querySelectorAll('#form [data-show]').forEach(d=>{const v=$('f-'+d.dataset.show).value,e=v.startsWith('e:')&&by('events',v.slice(2));
     d.innerHTML=e?`<p>${esc(e.text)}</p>${evText(e)?`<p><b>${esc(evText(e))}</b></p>`:''}${(e.options||[]).map(o=>`<p><b>${esc(o.label)}</b><br><span class="soft">${esc(evText(o))||'No effect on the week'}</span></p>`).join('')}${!evText(e)&&!e.options?.length?'<p class="soft">No automatic effect</p>':''}`:`<p class="soft">${v==='choice'?'One with a choice is drawn at random when you end the week.':v==='any'?'Any event can be drawn at random when you end the week.':'Next week starts with no event.'}</p>`});
 }
 function drawEvent(skip,m=morale(),choice=false){
-  const old=byTime().filter(e=>e.work).slice(-6).flatMap(e=>(e.events||[]).map(x=>x.name)),fit=S.events.filter(e=>(e.when==='low'?m<=3:e.when==='high'?m>=7:true)&&!skip.includes(e.name)&&(!choice||e.options?.length)),pool=fit.filter(e=>!old.includes(e.name)),from=pool.length?pool:fit;
+  const old=byTime().filter(e=>e.work).slice(-6).flatMap(e=>(e.events||[]).map(x=>x.name)),fit=S.events.filter(e=>(e.when==='low'?m<=3:e.when==='high'?m>=7:true)&&!e.off&&!skip.includes(e.name)&&(!choice||e.options?.length)),pool=fit.filter(e=>!old.includes(e.name)),from=pool.length?pool:fit;
   return from[Math.floor(Math.random()*from.length)]||null;
 }
-const asPlayed=e=>({name:e.name,text:e.text||'',changes:e.changes||{},morale:n(e.morale),ticks:e.ticks||{},crew:n(e.crew),crews:n(e.crews),night:n(e.night),jobs:e.jobs||{},...(e.options?.length?{options:e.options,pick:null}:{})});
+const asPlayed=e=>({...(e.id?{id:e.id}:{}),name:e.name,text:e.text||'',changes:e.changes||{},morale:n(e.morale),ticks:e.ticks||{},crew:n(e.crew),crews:n(e.crews),night:n(e.night),jobs:e.jobs||{},...(e.options?.length?{options:e.options,pick:null}:{})});
 const addEvent=e=>savePlan({...P(),events:[...P().events,asPlayed(e)]});
 const evText=e=>[effects(e),n(e.night)?(e.night>0?'+':'−')+Math.abs(e.night)+(Math.abs(e.night)===1?' night die':' night dice'):'',n(e.crews)?(e.crews>0?'+':'−')+cr(e.crews)+' this week':'',...Object.entries(e.jobs||{}).map(([k,x])=>{const j=by('jobs',k);return!j?'':x.closed?j.name+' closed':n(x.add)?`${j.name} ${x.add>0?'+':'−'}${Math.abs(x.add)} ${by('resources',j.res)?.name||''} per crew`:''})].filter(Boolean).join(', ');
 // Says in words what happened to crews in trouble, by day and at night
@@ -405,6 +425,22 @@ const evFields=(e,table)=>[{k:'name',l:'Name',v:e.name},{k:'text',l:'What happen
 const effRead=(v,p='')=>{if((v[p+'closed']||n(v[p+'add']))&&!v[p+'job'])throw Error('Choose which job it affects.');const c={};S.resources.forEach(r=>{const x=n(v[p+'r_'+r.id]);if(x)c[r.id]=x});return{morale:Math.round(n(v[p+'morale'])),changes:c,ticks:v[p+'clock']?{[v[p+'clock']]:Math.round(n(v[p+'ticks']))}:{},crew:Math.round(n(v[p+'crew'])),crews:Math.round(n(v[p+'crews'])),night:Math.round(n(v[p+'night'])),jobs:v[p+'job']?{[v[p+'job']]:v[p+'closed']?{closed:true}:{add:n(v[p+'add'])}}:{}}};
 const evRead=v=>{need(v.name,'A name');if(!!v.a_label!==!!v.b_label)throw Error('A choice needs both options, or neither.');return{name:v.name,text:v.text,...effRead(v),...(v.a_label?{options:['a_','b_'].map(p=>({label:v[p+'label'],...effRead(v,p)}))}:{})}};
 const evLong=e=>[evText(e),e.options?.length?'Choice: '+e.options.map(o=>o.label+(evText(o)?' ('+evText(o)+')':'')).join(' or '):''].filter(Boolean).join('. ');
+// Older weeks only kept an event's name
+const isEvent=(x,e)=>x.id?x.id===e.id:x.name===e.name;
+const playedIn=e=>byTime().filter(w=>w.work&&(w.events||[]).some(x=>isEvent(x,e))).map(w=>n(w.day));
+function drawEvents(){
+  if(!admin){$('evRows').innerHTML=$('evNow').innerHTML=$('evCount').innerHTML='';return}
+  const m=morale(),wk=P().events,q=$('evFind').value.trim().toLowerCase(),kind=$('evKind').value,st=$('evState').value,now=e=>!e.off&&(e.when==='low'?m<=3:e.when==='high'?m>=7:true),f=document.activeElement,keep=f?.closest?.('#evRows')&&[f.dataset.id||f.dataset.off,f.dataset.open||'off'];
+  const all=S.events.map(e=>({e,w:playedIn(e)})),list=all.filter(({e,w})=>(!q||[e.name,e.text,evLong(e)].join(' ').toLowerCase().includes(q))&&(!kind||(kind==='choice')===!!e.options?.length)&&(!st||(st==='now'?now(e):st==='off'?e.off:st==='new'?!w.length:st==='played'?w.length:e.when===st)))
+    .sort((a,b)=>($('evSort').value==='last'?(b.w.at(-1)||0)-(a.w.at(-1)||0):0)||String(a.e.name).localeCompare(b.e.name));
+  $('evNow').innerHTML=`Only you can see this page. Players see an event once it is part of a week. ${wk.length?'This week: <b>'+wk.map(e=>esc(e.name)).join(', ')+'</b>.':'This week has no event.'}`;
+  $('evCount').textContent=`${list.length===all.length?all.length+' events':list.length+' of '+all.length+' events'}, ${all.filter(x=>now(x.e)).length} can be drawn at the current morale of ${m}.`;
+  $('evRows').innerHTML=list.map(({e,w})=>{const on=wk.some(x=>isEvent(x,e)),i=esc(e.id),t=evText(e);
+    return`<article class="evrow ${e.off?'out':''}"><div><h3>${esc(e.name)}</h3><p class="tell">${esc(e.text)}</p><small>${[e.off?'<b>Out of the draw</b>':WHEN[e.when]||WHEN.any,w.length?'Played in week '+w.join(', '):'Never played'].join('. ')}.</small></div>
+    <div class="does">${t||!e.options?.length?`<p>${e.options?.length?'Whatever the camp decides: ':''}<b>${esc(t)||'No automatic effect'}</b></p>`:''}${(e.options||[]).map(o=>`<div><b>${esc(o.label)}</b><br><span class="soft">${esc(evText(o))||'No effect on the week'}</span></div>`).join('')}</div>
+    <div class="acts">${on?'<b class="lead">In this week</b>':btn('useevent',e.id,'Use this week')}<div class="row">${btn('event',e.id,'Edit','txt')}${btn('copyevent',e.id,'Copy','txt')}${btn('cutevent',e.id,'Delete','txt')}</div><button class="txt" style="text-align:left" data-off="${i}">${e.off?'Put back in the draw':'Take out of the draw'}</button></div></article>`}).join('')||empty(all.length?'No event matches these filters.':'No events yet. Add the first one.');
+  if(keep)[...$('evRows').querySelectorAll('button')].find(b=>(b.dataset.id||b.dataset.off)===keep[0]&&(b.dataset.open||'off')===keep[1])?.focus({preventScroll:true});
+}
 function drawWeek(){
   const p=P(),c=crews(),tot=inCamp(),used=setCrews(),keep=document.activeElement?.dataset?.key,pawns=(k,x,on)=>`<span class="crew ${on?'on':''}" aria-hidden="true">${'<i></i>'.repeat(k)}${'<i class="no"></i>'.repeat(Math.max(0,x))}</span>`;
   $('wEvents').innerHTML=p.events.map((e,i)=>`<article class="card"><h3 style="margin:0">${esc(e.name)}</h3><p style="white-space:pre-wrap">${esc(e.text)}</p>${evText(e)?`<p class="soft"><b>${esc(evText(e))}</b></p>`:''}${e.options?.length?`<div class="opts">${e.options.map((o,k)=>`<div class="${e.pick===k?'on':e.pick==null?'':'off'}"><b>${esc(o.label)}</b><br><span class="soft">${esc(evText(o))||'No effect on the week'}</span></div>`).join('')}</div><p><b>${e.pick==null?'The camp must decide.':'Decided.'}</b></p>`:''}<div class="row">${e.options?.length?btn('choose',i,e.pick==null?'Record the choice':'Change the choice','go'):''}${btn('unevent',i,'Remove')}</div></article>`).join('')||empty('Nothing unusual has happened this week. Yet.');
@@ -467,7 +503,10 @@ const D={
  morale:()=>({t:'Adjust the expedition\'s morale',h:'Recorded for '+gname(me)+'. It changes for every group.',f:[{k:'by',l:'Change',h:'negative to lower it',t:'signed',v:1},{k:'why',l:'Why'}],go:v=>{const d=Math.round(n(v.by));if(!d)throw Error('Enter a change.');const m=morale(),x=clamp(m+d,0,10)-m;if(!x)throw Error('Morale is already at its limit.');return entry({morale:x,changes:{},why:v.why||'Morale changed'})}}),
  clock:i=>{const c=by('clocks',i)||{};return{t:i?'Edit threat':'Add a threat',h:'Everyone who can open this page sees the name and the outcome.',f:[{k:'name',l:'What is coming',v:c.name},{k:'effect',l:'What happens when it fills',t:'area',v:c.effect},{k:'size',l:'Segments',t:'sel',v:String(c.size||6),o:['4','6','8','10','12'].map(x=>[x,x])},{k:'every',l:'Weeks per step',h:'0 if only events and players move it',t:'num',v:c.every??1}],del:i&&'clocks',go:v=>{need(v.name,'A name');const size=n(v.size),every=Math.floor(Math.max(0,n(v.every))),o={name:v.name,effect:v.effect,size,every};if(!i||every!==n(c.every)){o.base=i?raw(c)-pushed(c):0;o.start=today()}return save('clocks',i,o)}}},
  tick:i=>{const c=by('clocks',i);return c&&{t:'Move '+c.name,h:`Now at ${filled(c)} of ${n(c.size)}.`,f:[{k:'dir',l:'Direction',t:'sel',v:'1',o:[['1','Closer to happening'],['-1','Pushed back']]},{k:'by',l:'Steps',t:'num',v:1},{k:'why',l:'Why'}],ok:'Move',go:v=>{const s=Math.floor(n(v.by));if(s<1)throw Error('Enter at least one step.');const to=clamp(filled(c)+s*n(v.dir),0,n(c.size));if(to===filled(c))throw Error('The clock cannot move further that way.');return entry({ticks:{[i]:to-raw(c)},changes:{},why:v.why||(v.dir==='1'?'The threat grew':'The threat was pushed back')})}}},
- event:i=>{const e=by('events',i)||{};return{t:i?'Edit event':'Add an event',f:evFields(e,true),del:i&&'events',go:v=>db.doc('events/'+(i||id())).set({...evRead(v),when:v.when,sample:false})}},
+ event:i=>{const e=by('events',i)||{};return{t:i?'Edit event':'Add an event',f:evFields(e,true),del:i&&'events',go:v=>db.doc('events/'+(i||id())).set({...evRead(v),when:v.when,sample:false,...(e.off?{off:true}:{})})}},
+ copyevent:i=>{const e=by('events',i);return e&&{t:'Copy '+e.name,h:'Saves a second event. The original stays as it is.',f:evFields({...e,name:e.name+' (copy)'},true),ok:'Save the copy',go:v=>db.doc('events/'+id()).set({...evRead(v),when:v.when,sample:false})}},
+ useevent:i=>{const e=by('events',i);return e&&{t:'Use '+e.name+' this week?',h:e.text+'\n\n'+(evLong(e)||'No automatic effect')+'\n\nPlayers will see it straight away. It takes effect when the week is rolled.',f:[],ok:'Add to this week',go:()=>addEvent(e)}},
+ cutevent:i=>{const e=by('events',i);return e&&{t:'Delete '+e.name+'?',h:'It leaves your event table for good. Weeks it was already played in keep it. To stop it being drawn without losing it, take it out of the draw instead.',f:[],ok:'Delete event',go:()=>db.doc('events/'+i).delete()}},
  tech:i=>{const x=by('techs',i)||{},o=[['','None'],...S.techs.filter(t=>t.id!==i&&n(t.tier)<3).map(t=>[t.id,`${t.name} (stage ${t.tier})`])];return{t:i?'Edit upgrade':'Add an upgrade',f:[{k:'name',l:'Name',v:x.name},{k:'effect',l:'What every group gains',t:'area',v:x.effect},{k:'tier',l:'Stage',t:'sel',v:String(x.tier||1),o:[['1','1, early'],['2','2, middle'],['3','3, late']]},{k:'n1',l:'Needs first',t:'sel',v:x.needs?.[0]||'',o},{k:'n2',l:'And also',t:'sel',v:x.needs?.[1]||'',o},...resources().map(r=>({k:'r_'+r.id,l:r.name+' cost',h:r.unit,t:'num',v:x.cost?.[r.id]||''})),{k:'cutRes',l:'Lowers weekly use of',t:'sel',v:x.cutRes||'',o:[['','Nothing'],...resources().map(r=>[r.id,r.name])]},{k:'cut',l:'By how much a week',t:'num',v:x.cut||''},{k:'guard',l:'Night attacks it stops each week',t:'num',v:x.guard||0}],del:i&&'techs',go:v=>{need(v.name,'A name');const tier=n(v.tier),needs=[...new Set([v.n1,v.n2].filter(Boolean))];if(needs.some(w=>n(by('techs',w)?.tier)>=tier))throw Error('An upgrade can only need ones from an earlier stage.');if(S.techs.some(t=>(t.needs||[]).includes(i)&&i&&n(t.tier)<=tier))throw Error('A later upgrade depends on this one, so it must stay in an earlier stage.');const c={};S.resources.forEach(r=>c[r.id]=Math.max(0,n(v['r_'+r.id])));return save('techs',i,{name:v.name,effect:v.effect,tier,needs,cost:c,cutRes:v.cutRes,cut:Math.max(0,n(v.cut)),guard:Math.max(0,Math.floor(n(v.guard)))})}}},
  study:i=>{const x=by('techs',i);return x&&{t:`Unlock ${x.name}?`,h:'Paid from the common stores by '+gname(me)+'. Every group gets the benefit.',f:[],ok:'Unlock',go:()=>{if(done(x))throw Error('This is already unlocked.');if(wants(x).some(w=>!done(w)))throw Error('An earlier upgrade is still missing.');const c={};for(const r in x.cost||{})if(n(x.cost[r])&&by('resources',r))c[r]=-n(x.cost[r]);enough(c);return db.doc('ledger/tech-'+i).set({at:Date.now(),day:today(),by:me,tech:i,changes:c,why:'Unlocked '+x.name})}}},
  take:()=>({t:'Take supplies',h:'Leaves the common stores in the name of '+gname(me)+'.',f:[...amounts(resources(),r=>fmt(stock(r.id))+' in store'),{k:'why',l:'What for'}],ok:'Take',go:v=>{const c=read(v,-1);enough(c);return entry({changes:c,why:v.why||'Took supplies'})}}),
@@ -517,6 +556,7 @@ document.addEventListener('click',e=>{
   if(o){if(o.dataset.open==='move'){if(!me)return say('Choose your group under "Acting as" first.');say('');db.doc('groups/'+me).update({hex:o.dataset.id}).catch(()=>say('The move was not saved. Only the DM can make changes.'));return}return show(o.dataset.open,o.dataset.id)}
   if(e.target.id==='no')$('dlg').close();
   if(e.target.id==='del'){const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Delete for everyone?';return}run(()=>db.doc(open.d.del+'/'+open.i).delete())}
+  const of=e.target.closest('[data-off]');if(of&&admin&&db){const x=by('events',of.dataset.off);if(x){say('');db.doc('events/'+x.id).update({off:!x.off}).catch(()=>say('The change was not saved. Check your connection and try again.'))}}
   const jb=e.target.closest('[data-job]');if(jb&&admin&&db){const j=by('jobs',jb.dataset.job);if(j)editPlan(p=>{const x=p.jobs[j.id]={n:put(j),s:stance(j)};if(jb.dataset.s)x.s=jb.dataset.s;else x.n=Math.max(0,x.n+n(jb.dataset.d))})}
   const h=e.target.closest('.hex');if(h){sel=h.dataset.hex;drawMap()}
 });
@@ -528,6 +568,7 @@ $('sea').addEventListener('keydown',e=>{
 });
 route();
 $('me').addEventListener('change',e=>{me=e.target.value;try{localStorage.setItem('exp-me',me)}catch{}});
+['evFind','evKind','evState','evSort'].forEach(i=>$(i).addEventListener('input',drawEvents));
 $('peek').addEventListener('click',()=>{asDM(false);$('peeking').hidden=false});
 $('unpeek').addEventListener('click',()=>{asDM(true);$('peeking').hidden=true});
 $('leads').addEventListener('click',()=>{leads=!leads;$('leads').setAttribute('aria-pressed',leads);$('leads').textContent=leads?'Show all reports':'Open leads only';draw()});
