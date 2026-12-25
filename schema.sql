@@ -22,7 +22,7 @@ grant select on public.records to anon, authenticated;
 grant insert, update, delete on public.records to authenticated;
 
 create policy "players read public records" on public.records for select to anon, authenticated
-  using (collection in ('expedition','resources','groups','hexes','ledger','projects','reports','clocks','techs') or (select public.is_dm()));
+  using (collection in ('expedition','resources','groups','hexes','ledger','projects','reports','clocks','techs','jobs') or (select public.is_dm()));
 create policy "dm adds" on public.records for insert to authenticated with check ((select public.is_dm()));
 create policy "dm edits" on public.records for update to authenticated using ((select public.is_dm())) with check ((select public.is_dm()));
 create policy "dm deletes" on public.records for delete to authenticated using ((select public.is_dm()));
