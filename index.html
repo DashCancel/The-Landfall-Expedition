@@ -252,7 +252,7 @@ function route(){
 }
 function overview(){
   const ix=dial(),sg=(admin&&stageAt(ix))||by('expedition','stage'),rs=resources(),low=rs.filter(r=>stock(r.id)<=n(r.low)),fed=rs.filter(r=>upkeep(r)>0).map(r=>[r,Math.max(0,Math.floor(stock(r.id)/upkeep(r)))]).sort((a,b)=>a[1]-b[1])[0];
-  const m=morale(),rep=[...S.reports].sort((a,b)=>n(b.day)-n(a.day)||n(b.at)-n(a.at))[0],open=S.projects.filter(p=>!Object.entries(p.cost||{}).every(([r,v])=>given(p.id,r)>=n(v))),can=S.techs.filter(t=>!done(t)&&wants(t).every(done)&&Object.entries(t.cost||{}).every(([r,v])=>stock(r)>=n(v))),last=byTime().pop();
+  const m=morale(),rep=[...S.reports].sort((a,b)=>n(b.day)-n(a.day)||n(b.at)-n(a.at))[0],open=S.projects.filter(p=>!Object.entries(p.cost||{}).every(([r,v])=>given(p.id,r)>=n(v))),can=S.techs.filter(t=>!done(t)&&wants(t).every(done)&&Object.entries(t.cost||{}).every(([r,v])=>stock(r)>=n(v)));
   const c=(h,t,big,x,w)=>`<a class="card ${w?'warn':''}" href="#${h}"><h3>${t}</h3><b>${esc(big)}</b><span class="soft">${esc(x)}</span></a>`;
   const cw=crews();$('overview').innerHTML=c('week','This week',setCrews()+' of '+cw.n,'crews set to work'+(P().events.length?'. '+P().events.map(e=>e.name).join(', '):''))+c('dial','The Pale Dial',ix,sg?sg.name:'')+
    c('map','Shared map',S.hexes.filter(h=>TER[h.terrain]).length,'hexes charted of '+COLS*ROWS)+
@@ -261,8 +261,7 @@ function overview(){
    c('groups','Groups',S.groups.length,S.groups.map(g=>g.name).join(', ')||'No groups yet')+
    c('projects','Camp projects',open.length,open.length?'under way: '+open.map(p=>p.name).join(', '):'under way')+
    c('upgrades','Camp upgrades',S.techs.filter(done).length+' of '+S.techs.length,can.length?'unlocked. Affordable now: '+can.map(t=>t.name).join(', '):'unlocked')+
-   c('reports','Field reports',S.reports.length,rep?'Latest: '+rep.title:'No reports yet')+
-   c('ledger','Supply ledger',S.ledger.length,last?'Latest entry: '+last.why:'No entries yet');
+   c('reports','Field reports',S.reports.length,rep?'Latest: '+rep.title:'No reports yet');
 }
 addEventListener('hashchange',route);
 
