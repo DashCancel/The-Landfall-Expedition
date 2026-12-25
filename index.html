@@ -123,6 +123,7 @@ body.dm .job{grid-template-columns:minmax(0,1.5fr) minmax(150px,.8fr) 290px}
 <style>
 #map{background:var(--deep);padding-block:18px 26px}
 .mapgrid{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(280px,1fr);gap:28px;align-items:start}
+#mapKey{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px}#mapKey span{display:inline-flex;align-items:center;gap:8px}
 #sea{overflow-x:auto}#sea svg{display:block;width:100%;min-width:720px;height:auto}
 .hex{cursor:pointer}.hex:focus{outline:none}.hex .f{stroke:#150c18;stroke-width:2.5}
 .hex:hover .f,.hex:focus .f,.hex.on .f{stroke:var(--ink);stroke-width:3}
@@ -137,6 +138,7 @@ body.dm .job{grid-template-columns:minmax(0,1.5fr) minmax(150px,.8fr) 290px}
   <div>
     <div class="head"><h2>The shared map</h2><span id="charted" class="soft"></span></div>
     <div id="sea" style="margin-top:10px"></div>
+    <div id="mapKey" class="soft"></div>
   </div>
   <div id="place"></div>
 </div></section>
@@ -338,15 +340,16 @@ function drawMap(){
   const pts=[...Array(6)].map((_,i)=>{const a=Math.PI/3*i-Math.PI/2;return(R*Math.cos(a)).toFixed(1)+','+(R*Math.sin(a)).toFixed(1)}).join(' ');
   let s='',flags='';
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
-    const k=c+'-'+r,h=by('hexes',k),t=h&&TER[h.terrain],x=W/2+3+c*W+(r%2?W/2:0),y=R+3+r*R*1.5;
-    s+=`<g class="hex ${t?'known':''} ${k===sel?'on':''}" data-hex="${k}" tabindex="${k===(sel||'1-4')?0:-1}" role="button" aria-label="${label(k)}, ${t?esc(t[0]+(h.name?', '+h.name:'')):'uncharted'}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><polygon class="f" points="${pts}" fill="${t?t[1]:(c*7+r*5)%3?'#2b1c33':'#271930'}"/>${t?`<path d="${t[2]}" fill="none" stroke="#170d1a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 -3)"/>`:''}<text y="21">${label(k)}</text></g>`;
+    const k=c+'-'+r,h=by('hexes',k),t=h&&TER[h.terrain],o=t&&SITE[h.site],x=W/2+3+c*W+(r%2?W/2:0),y=R+3+r*R*1.5;
+    s+=`<g class="hex ${t?'known':''} ${k===sel?'on':''}" data-hex="${k}" tabindex="${k===(sel||'1-4')?0:-1}" role="button" aria-label="${label(k)}, ${t?esc(t[0]+(h.name?', '+h.name:'')+(o?', '+o[0]:'')):'uncharted'}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><polygon class="f" points="${pts}" fill="${t?t[1]:(c*7+r*5)%3?'#2b1c33':'#271930'}"/>${o?`<g transform="translate(0 -6)">${siteIcon(o)}</g>`:t?`<path d="${t[2]}" fill="none" stroke="#170d1a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 -3)"/>`:''}<text y="21">${label(k)}</text></g>`;
     S.groups.filter(g=>g.hex===k).forEach((g,i)=>flags+=`<g transform="translate(${(x-10+i*11).toFixed(1)} ${(y-34).toFixed(1)})" pointer-events="none"><path d="M0 28V0L18 7L0 14" fill="${color(g)}" stroke="#150c18" stroke-width="2.5" stroke-linejoin="round"/></g>`);
   }
   $('sea').innerHTML=`<svg viewBox="0 -8 ${(W*(COLS+.5)+6).toFixed(0)} ${R*1.5*(ROWS-1)+R*2+14}" role="group" aria-label="Hex map. Use arrow keys to move between hexes.">${s}${flags}</svg>`;
+  $('mapKey').innerHTML=Object.values(SITE).map(t=>`<span><svg viewBox="-17 -17 34 34" width="30" height="30" aria-hidden="true">${siteIcon(t)}</svg>${t[0]}</span>`).join('');
   if(keep)$('sea').querySelector(`[data-hex="${keep}"]`)?.focus({preventScroll:true});
   const m=S.hexes.filter(h=>TER[h.terrain]).length;$('charted').textContent=`${m} of ${COLS*ROWS} hexes charted`;
   const h=by('hexes',sel),here=S.groups.filter(g=>g.hex===sel);
-  $('place').innerHTML=!sel?'<p class="soft">Select a hex to see what is known there.</p>':`<div class="head"><h3>${label(sel)}: ${esc(h?h.name||TER[h.terrain]?.[0]:'Uncharted')}</h3><div class="row">${btn('hex',sel,h?'Edit hex':'Chart this hex','go')}${btn('move',sel,'Move my group here')}</div></div><p style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px">${esc(h?h.note||'No notes yet.':'No one has reported back from here.')}</p>${h?.by?`<p class="soft">Charted by ${esc(gname(h.by))}, week ${n(h.day)}</p>`:''}${here.length?`<p class="soft">Here now: ${here.map(g=>esc(g.name)).join(', ')}</p>`:''}`;
+  $('place').innerHTML=!sel?'<p class="soft">Select a hex to see what is known there.</p>':`<div class="head"><h3>${label(sel)}: ${esc(h?h.name||TER[h.terrain]?.[0]:'Uncharted')}</h3><div class="row">${btn('hex',sel,h?'Edit hex':'Chart this hex','go')}${btn('move',sel,'Move my group here')}</div></div><p style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px">${esc(h?h.note||'No notes yet.':'No one has reported back from here.')}</p>${SITE[h?.site]?`<p><b>${SITE[h.site][0]}</b></p>`:''}${h?.by?`<p class="soft">Charted by ${esc(gname(h.by))}, week ${n(h.day)}</p>`:''}${here.length?`<p class="soft">Here now: ${here.map(g=>esc(g.name)).join(', ')}</p>`:''}`;
 }
 function draw(){
   const x=by('expedition','main')||{};
@@ -405,6 +408,9 @@ function wires(){
   v.innerHTML=p;
 }
 const wireWatch=new ResizeObserver(wires);wireWatch.observe($('tree'));document.fonts?.ready.then(wires);
+// Camps away from base camp: name, colour, icon
+const SITE={waycamp:['Waycamp','#ff7a59','M0-10C5-5 7-2 7 2A7 6 0 0 1-7 2C-7-1-4-2-3-6C-1-4 0-5 0-10ZM-9 11L9 7M-9 7L9 11'],outpost:['Inland outpost','#f3e8dc','M-6 10L-4-1H4L6 10M-7-1V-9H-4V-6H-2V-9H2V-6H4V-9H7V-1ZM-5 5H5'],forward:['Forward camp','#f2c14e','M-10 9L-1-4L8 9ZM-1-4V-11L7-8.5L-1-6M-1 9V4']};
+const siteIcon=t=>`<circle r="15.5" fill="#170d1a" stroke="${t[1]}" stroke-width="2"/><path d="${t[2]}" fill="none" stroke="${t[1]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" transform="scale(.85)"/>`;
 const MATTER={1:'Small matter, 1d6',3:'Grave matter, 3d6',6:'Legendary matter, 6d6'};
 const WHEN={any:'At any time',low:'Only when morale is 3 or less',high:'Only when morale is 7 or more'};
 const signed=(list,src)=>list.map(r=>({k:'r_'+r.id,l:r.name,h:'gained, or lost if negative',t:'signed',v:src?.[r.id]||''}));
@@ -650,7 +656,7 @@ const D={
  code:i=>{const g=by('groups',i),c=by('codes',i);return g&&{t:(c?'New code for ':'Create a code for ')+g.name+'?',h:c?'The current code stops working straight away. Reports already sent stay.':'Anyone with the code can write reports and add NPCs as this group. It gives no other access.',f:[],ok:c?'Replace code':'Create code',go:async()=>{
   const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',b=[];while(b.length<8){const x=crypto.getRandomValues(new Uint8Array(1))[0];if(x<248)b.push(A[x%31])}
   const code=b.slice(0,4).join('')+'-'+b.slice(4).join('');await db.doc('codes/'+i).set({code});lastEvent={t:code,lines:['Give this code to '+g.name+'. You can find it again on the Groups page.']};return()=>show('result')}}},
- hex:i=>{const h=by('hexes',i);return{t:(h?'Edit ':'Chart ')+label(i),f:[{k:'terrain',l:'Terrain',t:'sel',v:h?.terrain||'jungle',o:Object.entries(TER).map(([k,t])=>[k,t[0]])},{k:'name',l:'Place name, if it has one',v:h?.name},{k:'note',l:'What is known',t:'area',v:h?.note}],del:h&&'hexes',go:v=>db.doc('hexes/'+i).set({...v,by:h?h.by||'':me,day:h?n(h.day):today()})}},
+ hex:i=>{const h=by('hexes',i);return{t:(h?'Edit ':'Chart ')+label(i),f:[{k:'terrain',l:'Terrain',t:'sel',v:h?.terrain||'jungle',o:Object.entries(TER).map(([k,t])=>[k,t[0]])},{k:'site',l:'Camp here',t:'sel',v:h?.site||'',o:[['','None'],...Object.entries(SITE).map(([k,t])=>[k,t[0]])]},{k:'name',l:'Place name, if it has one',v:h?.name},{k:'note',l:'What is known',t:'area',v:h?.note}],del:h&&'hexes',go:v=>db.doc('hexes/'+i).set({...v,by:h?h.by||'':me,day:h?n(h.day):today()})}},
  undo:i=>{const e=by('ledger',i);return e&&{t:'Undo this entry?',h:`Week ${n(e.day)}, ${gname(e.by)}: ${e.why}. Its effects${n(e.days)?' and the week':''} will be put back as they were.`,f:[],ok:'Undo entry',go:async()=>{const last=lastWeek()?.id===i;await db.doc('ledger/'+i).delete();if(last){planEdit=null;await db.doc('expedition/week').set({jobs:e.plan||{},events:e.events||[]})}}}},
  camp:()=>{const x=by('expedition','main')||{};return{t:'Expedition settings',f:[{k:'name',l:'Expedition name',v:x.name},{k:'pitch',l:'One-line introduction',t:'area',v:x.pitch},{k:'morale',l:'Starting morale, 0 to 10',t:'num',v:x.morale??7},{k:'index',l:'Where the Pale Dial starts',t:'num',v:x.index??12},{k:'crews',l:'Crews at the start',h:'gains and losses are added to this',t:'num',v:x.crews??10},{k:'dose',l:'Medicine each hurt crew uses',t:'num',v:dose()},{k:'marks',l:'Total Pale remains spent for each level, 2 to 11',v:marks().join(', ')},{k:'slots',l:'Levels at which a character gains an attunement slot',v:slots().join(', ')}],extra:Object.values(S).flat().some(d=>d.sample)?'clear':'',go:v=>{need(v.name,'A name');const mk=v.marks.split(/[\s,]+/).filter(Boolean).map(Number);if(mk.length!==LV.length||mk.some((q,k)=>q!==Math.floor(q)||q<=(k?mk[k-1]:0)))throw Error('Enter '+LV.length+' whole numbers for the levels, each higher than the last.');const sl=v.slots.split(/[\s,]+/).filter(Boolean).map(Number);if(!sl.length||sl.some((q,k)=>q!==Math.floor(q)||q<1||q>20||(k&&q<=sl[k-1])))throw Error('Enter the attunement levels as whole numbers from 1 to 20, each higher than the last.');return db.doc('expedition/main').set({marks:mk,slots:sl,name:v.name,pitch:v.pitch,morale:clamp(Math.round(n(v.morale)),0,10),index:clamp(Math.round(n(v.index)),0,100),crews:clamp(Math.floor(n(v.crews)),0,200),dose:clamp(Math.floor(n(v.dose)),1,20)})}}},
  clear:()=>({t:'Clear the sample content?',h:'Removes the untouched example groups, map hexes, projects, reports, threats, events and upgrades for everyone. Anything you added or edited is kept. The whole ledger is emptied, so stock starts at zero, upgrades are locked again, the workforce, morale and the Pale Dial return to their starting values and the calendar returns to week 1. This cannot be undone.',f:[],ok:'Clear samples',go:async()=>{const keep=S.clocks.filter(c=>!c.sample).map(c=>[c.id,filled(c)]);for(const[c,b]of keep)await db.doc('clocks/'+c).update({base:b,start:1});for(const c of['groups','hexes','projects','reports','clocks','events','techs','ledger'])for(const d of S[c].filter(d=>d.sample||c==='ledger'))await db.doc(c+'/'+d.id).delete()}})
