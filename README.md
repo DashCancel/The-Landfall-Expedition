@@ -7,4 +7,4 @@ Shared headquarters for a multi-group D&D campaign. Players read; the DM logs in
 - `config.js`: project address and publishable key (safe to be public)
 - `schema.sql`: database table and access rules
 
-DM notes, Barons, future stages and the event table live only in the database. Do not commit them here.
+
