@@ -9,7 +9,7 @@
 <style>
 :root{color-scheme:dark;--bg:#211524;--deep:#150c18;--panel:#30203a;--line:#594263;--ink:#f3e8dc;--soft:#c9b5c6;--hot:#ff7a59}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:16px}
+html{scroll-padding-top:84px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Grenze,Georgia,serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
 h2{font-size:34px}h3{font-size:24px}p{margin:0}
@@ -34,12 +34,21 @@ nav{width:100%;border-bottom:1px solid var(--line)}
 .page .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
 #msg{background:var(--panel);padding:12px 16px;border-radius:4px;margin-bottom:14px}
 </style>
+<style>
+#supplies{position:sticky;top:0;z-index:5;background:var(--deep);border-bottom:1px solid var(--line)}
+#supplies .wrap{display:flex;overflow-x:auto;scrollbar-width:thin}
+#supplies .sup{flex:1 0 auto;min-width:112px;min-height:0;display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:baseline;text-align:left;border:0;border-left:1px solid var(--line);border-radius:0;padding:8px 14px;font-weight:400;color:var(--ink);line-height:1.25}
+#supplies .sup:first-child{border-left:0;padding-left:0}#supplies button.sup:hover{background:var(--panel)}#supplies button.sup:focus-visible{outline-offset:-3px}
+#supplies .sup span{font-size:15px;white-space:nowrap}#supplies .sup b{font:600 24px/1.1 Grenze,serif;text-align:right}#supplies .sup small{grid-column:1/-1;font-size:13px;color:var(--soft);white-space:nowrap}
+#supplies .low b,#supplies .low small{color:var(--hot)}
+</style>
+<div id="supplies" role="region" aria-label="Common stores"><div class="wrap" id="supplyBar" tabindex="0"></div></div>
 <header class="wrap top">
   <div class="head"><h1 id="name">The Landfall Expedition</h1><div id="day">Week 1</div></div>
   <p id="pitch" class="soft" style="max-width:65ch;margin-top:6px">Several groups, one camp, one map.</p>
   <div class="head" style="margin-top:8px">
-    <nav aria-label="Pages"><a href="#home">Base camp</a><a href="#week">This week</a><a href="#dial">Pale Dial</a><a href="#map">Map</a><a href="#stores">Stores</a><a href="#threats">Threats</a><a href="#morale">Morale</a><a href="#groups">Groups</a><a href="#projects">Projects</a><a href="#upgrades">Upgrades</a><a href="#reports">Reports</a><a href="#ledger">Ledger</a><a href="#dm" class="dmonly">DM notes</a></nav>
-    <div class="row edit"><label for="me" class="soft">Acting as</label><select id="me"></select><button data-open="camp">Settings</button><button id="peek">View as a player</button></div>
+    <nav aria-label="Pages"><a href="#home">Base camp</a><a href="#week">This week</a><a href="#dial">Pale Dial</a><a href="#map">Map</a><a href="#threats">Threats</a><a href="#morale">Morale</a><a href="#groups">Groups</a><a href="#projects">Projects</a><a href="#upgrades">Upgrades</a><a href="#reports">Reports</a><a href="#ledger">Ledger</a><a href="#dm" class="dmonly">DM notes</a></nav>
+    <div class="row edit"><label for="me" class="soft">Acting as</label><select id="me"></select><button data-open="take">Take supplies</button><button data-open="bring">Bring back</button><button data-open="store">Add a supply</button><button data-open="camp">Settings</button><button id="peek">View as a player</button></div>
   </div>
 </header>
 <div class="wrap"><div id="peeking" class="row" hidden style="background:var(--hot);color:#25100b;padding:8px 16px;border-radius:4px;margin-bottom:14px;justify-content:space-between"><b>This is what players see.</b><button id="unpeek" style="border-color:#25100b">Back to DM view</button></div><div id="msg" role="status">Opening the expedition records…</div></div>
@@ -116,9 +125,7 @@ body.dm .job{grid-template-columns:minmax(0,1.5fr) minmax(150px,.8fr) 290px}
 .hex:hover .f,.hex:focus .f,.hex.on .f{stroke:var(--ink);stroke-width:3}
 .hex text{font:500 9px "Alegreya Sans",sans-serif;fill:#80688a;text-anchor:middle;pointer-events:none}
 .hex.known text{fill:#170d1a;font-weight:700}
-#place{position:sticky;top:16px;background:var(--panel);border-radius:4px;padding:18px;min-height:92px}#place .row{margin-top:8px}@media(max-width:900px){#place{position:static}}
-.store{padding:11px 0;border-bottom:1px solid var(--line)}
-.store .head{align-items:baseline;flex-wrap:nowrap}.store b{font:600 28px/1 Grenze,serif;white-space:nowrap}
+#place{position:sticky;top:84px;background:var(--panel);border-radius:4px;padding:18px;min-height:92px}#place .row{margin-top:8px}@media(max-width:900px){#place{position:static}}
 .bar{height:7px;background:var(--panel);margin-block:6px 4px}.bar i{display:block;height:100%;background:var(--ink)}
 .low b{color:var(--hot)}.low .bar i{background:var(--hot)}
 @media(max-width:900px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
@@ -130,11 +137,7 @@ body.dm .job{grid-template-columns:minmax(0,1.5fr) minmax(150px,.8fr) 290px}
   </div>
   <div id="place"></div>
 </div></section>
-<section id="stores" class="page band" hidden><div class="wrap">
-    <div class="head"><h2>Common stores</h2></div>
-    <div id="storeList" class="grid" style="gap:8px 40px"></div>
-    <div class="row edit" style="margin-top:14px"><button class="go" data-open="take">Take supplies</button><button data-open="bring">Bring back</button><button class="txt" data-open="store">Add a supply</button></div>
-  </div></section>
+
 
 <style>
 .band{padding-block:40px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px;margin-top:16px}
@@ -253,7 +256,6 @@ function overview(){
   const c=(h,t,big,x,w)=>`<a class="card ${w?'warn':''}" href="#${h}"><h3>${t}</h3><b>${esc(big)}</b><span class="soft">${esc(x)}</span></a>`;
   const cw=crews();$('overview').innerHTML=c('week','This week',setCrews()+' of '+cw.n,'crews set to work'+(P().events.length?'. '+P().events.map(e=>e.name).join(', '):''))+c('dial','The Pale Dial',ix,sg?sg.name:'')+
    c('map','Shared map',S.hexes.filter(h=>TER[h.terrain]).length,'hexes charted of '+COLS*ROWS)+
-   c('stores','Common stores',fed?(fed[1]<1?'Under a week':fed[1]+(fed[1]===1?' week':' weeks')):rs.length,(fed?'of '+fed[0].name+' left':'supplies tracked')+(low.length?'. Running low: '+low.map(r=>r.name).join(', '):''),low.length||(fed&&fed[1]<1))+
    c('threats','Threat clocks',th?`${filled(th)} of ${n(th.size)}`:'None',th?th.name:'No known threats',th&&filled(th)>=n(th.size)-1)+
    c('morale','Expedition morale',m+' of 10',mood(m),m<=3)+
    c('groups','Groups',S.groups.length,S.groups.map(g=>g.name).join(', ')||'No groups yet')+
@@ -300,9 +302,11 @@ function draw(){
     $('regions').innerHTML=[...S.regions].sort((a,b)=>n(a.order)-n(b.order)).map(x=>`<article class="card"><h3>${esc(x.name)}</h3><p class="soft">${esc(x.terrain)}</p><p><b>${esc(x.baron)}</b>${x.block?' ('+esc(x.block)+')':''}</p><p>${esc(x.nature)}</p><p><b>Lesser:</b> ${esc(x.lesser)}</p><p><b>Greater:</b> ${esc(x.greater)}</p>${x.notes?`<p>${esc(x.notes)}</p>`:''}<div class="row">${btn('region',x.id,'Edit')}</div></article>`).join('')||empty('No regions yet.');
     $('notes').innerHTML=[...S.dmnotes].sort((a,b)=>n(a.at)-n(b.at)).map(x=>`<article class="card"><h3>${esc(x.title)}</h3><p>${esc(x.body)}</p><div class="row">${btn('note',x.id,'Edit')}</div></article>`).join('')||empty('No notes yet.');
   }
-  $('storeList').innerHTML=resources().map(r=>{
-    const q=stock(r.id),u=upkeep(r);let run=0,peak=1;[...S.ledger].sort((a,b)=>n(a.at)-n(b.at)).forEach(e=>{run+=n(e.changes?.[r.id]);peak=Math.max(peak,run)});
-    return`<div class="store ${q<=n(r.low)?'low':''}"><div class="head"><span style="font-weight:700">${esc(r.name)} <button class="txt edit" data-open="store" data-id="${esc(r.id)}" aria-label="Edit ${esc(r.name)}">Edit</button></span><b>${fmt(q)}</b></div><div class="bar"><i style="width:${Math.max(0,Math.min(100,q/peak*100))}%"></i></div><span class="soft">${esc(r.unit)}${u?`, ${fmt(u)} used a week: ${q<=0?'run out':q<u?'not enough for this week':Math.floor(q/u)+(Math.floor(q/u)===1?' week left':' weeks left')}`:''}${q<=n(r.low)?', running low':''}</span></div>`}).join('')||empty('No supplies listed yet.');
+  $('supplyBar').innerHTML=resources().map(x=>{
+    const q=stock(x.id),u=upkeep(x),w=u?Math.floor(q/u):0,low=q<=n(x.low)||(u&&q<u),
+      note=u?(q<=0?'Run out':q<u?'Short this week':w+(w===1?' week left':' weeks left')):low?'Running low':x.unit,
+      tag=admin?'button':'div';
+    return`<${tag} class="sup ${low?'low':''}" title="${esc(x.unit)}${u?', '+fmt(u)+' used a week':''}" ${admin?`data-open="store" data-id="${esc(x.id)}" aria-label="Edit ${esc(x.name)}, ${fmt(q)} in store"`:''}><span>${esc(x.name)}</span><b>${fmt(q)}</b><small>${esc(note)}</small></${tag}>`}).join('')||'<span class="soft" style="padding:12px 0">No supplies listed yet.</span>';
   $('groupList').innerHTML=S.groups.map(g=>`<article class="card"><h3><span class="flag" style="background:${color(g)}"></span>${esc(g.name)}</h3><p>${esc(g.doing||'No current objective.')}</p><p class="soft">${g.hex?'At '+label(g.hex)+(by('hexes',g.hex)?.name?', '+esc(by('hexes',g.hex).name):''):'Not on the map'}</p>${g.members?`<p class="soft">Members: ${esc(g.members)}</p>`:''}${g.meets?`<p class="soft">Plays: ${esc(g.meets)}</p>`:''}${admin?`<p class="soft">Report code: <b style="color:var(--ink);user-select:all">${esc(by('codes',g.id)?.code||'none yet')}</b></p>`:''}<div class="row">${btn('group',g.id,'Edit')}${btn('code',g.id,by('codes',g.id)?'New code':'Create code')}</div></article>`).join('')||empty('No groups yet. Add the first one.');
   $('projectList').innerHTML=S.projects.map(p=>{
     const cost=Object.entries(p.cost||{}).filter(([,v])=>n(v)>0),done=cost.length>0&&cost.every(([r,v])=>given(p.id,r)>=n(v));
