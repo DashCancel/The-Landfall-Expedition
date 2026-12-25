@@ -47,7 +47,7 @@ nav{width:100%;border-bottom:1px solid var(--line)}
   <div class="head"><h1 id="name">The Landfall Expedition</h1><div id="day">Week 1</div></div>
   <p id="pitch" class="soft" style="max-width:65ch;margin-top:6px">Several groups, one camp, one map.</p>
   <div class="head" style="margin-top:8px">
-    <nav aria-label="Pages"><a href="#home">Base camp</a><a href="#week">This week</a><a href="#dial">Pale Dial</a><a href="#map">Map</a><a href="#threats">Threats</a><a href="#morale">Morale</a><a href="#groups">Groups</a><a href="#projects">Projects</a><a href="#upgrades">Upgrades</a><a href="#explorators">Explorators</a><a href="#reports">Reports</a><a href="#ledger">Ledger</a><a href="#events" class="dmonly">Events</a><a href="#dm" class="dmonly">DM notes</a></nav>
+    <nav aria-label="Pages"><a href="#home">Base camp</a><a href="#week">This week</a><a href="#dial">Pale Dial</a><a href="#map">Map</a><a href="#threats">Threats</a><a href="#morale">Morale</a><a href="#groups">Groups</a><a href="#npcs">NPCs</a><a href="#projects">Projects</a><a href="#upgrades">Upgrades</a><a href="#explorators">Explorators</a><a href="#reports">Reports</a><a href="#ledger">Ledger</a><a href="#events" class="dmonly">Events</a><a href="#dm" class="dmonly">DM notes</a></nav>
     <div class="row edit"><label for="me" class="soft">Acting as</label><select id="me"></select><button data-open="take">Take supplies</button><button data-open="bring">Bring back</button><button data-open="store">Add a supply</button><button data-open="camp">Settings</button><button id="peek">View as a player</button></div>
   </div>
 </header>
@@ -198,6 +198,21 @@ details{border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:700;
   <div id="xnow"></div>
   <div id="xtree"></div>
 </div></section>
+<style>
+#npcs .evbar{grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr))}
+#npcs h2+p{max-width:65ch}
+.npc .know{margin-top:12px;padding-left:14px;border-left:2px solid var(--line)}
+.npc .acts{margin-top:12px}
+@media(max-width:700px){#npcs .evbar{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="npcs" class="page band" hidden><div class="wrap"><div class="head"><h2>NPCs</h2><div class="row"><button class="go edit" data-open="npc">Add an NPC</button><button class="go playeronly" data-open="meet">Add an NPC</button></div></div>
+  <p class="soft">People the groups have met, and what each group knows about them. Some of it may be wrong.</p>
+  <div class="evbar">
+    <label>Search<input type="search" id="npcFind" placeholder="Name, place or anything known"></label>
+    <label>Attitude<select id="npcMood"><option value="">Any</option></select></label>
+    <label>Known by<select id="npcBy"><option value="">Any group</option></select></label>
+  </div>
+  <div id="npcList"></div></div></section>
 <section id="reports" class="page band" hidden><div class="wrap"><div class="head"><h2>Field reports</h2><div class="row"><button id="leads" aria-pressed="false">Open leads only</button><button class="go edit" data-open="report">Write a report</button><button class="go playeronly" data-open="player">Write a report</button></div></div><div id="reportList"></div></div></section>
 <section id="ledger" class="page band" hidden><div class="wrap"><h2>Supply ledger</h2><p class="soft">Stock and the calendar are worked out from these entries. Undoing one puts everything back.</p><div id="log"></div><button id="more" class="txt" hidden>Show all entries</button></div></section>
 
@@ -249,13 +264,13 @@ dialog::backdrop{background:#0b050dcc}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script src="config.js?v=91bdb21d"></script>
-<script src="platform.js?v=30f2807c"></script>
+<script src="platform.js?v=0027345a"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const COLS=16,ROWS=15,COLORS={Coral:'#ff7a59',Gold:'#f2c14e',Sky:'#6fc3e8',Lime:'#b5d96b',Pink:'#f29ac0',White:'#ffffff'};
 const TER={camp:['Camp','#f3e8dc','M-11 9L0-9L11 9ZM0-9V9'],coast:['Coast','#e3c48d','M-12 2q4-5 8 0t8 0t8 0M-12 8q4-5 8 0t8 0t8 0'],sea:['Sea','#4b93a8','M-12-2q4-5 8 0t8 0t8 0M-12 6q4-5 8 0t8 0t8 0'],jungle:['Jungle','#5fa06a','M-7 8V0M-13 1L-7-9L-1 1ZM6 10V3M0 4L6-6L12 4Z'],plains:['Plains','#c5c069','M-10 7l-2-7M-10 7l2-7M0 5l-2-7M0 5l2-7M10 8l-2-7M10 8l2-7'],hills:['Hills','#b98a5e','M-14 7q7-14 14 0M-2 7q8-16 16 0'],mountain:['Mountains','#a79dbf','M-14 8L-5-9L3 8M-1 0L6-7L14 8'],swamp:['Swamp','#7f9a86','M-12 7h24M-7 7v-12M0 7v-15M7 7v-10'],desert:['Desert','#e2a45a','M-13 5q8-10 14 0q6-7 12 0M-9-4h7'],ruins:['Ruins','#cf9bb5','M-12 9h24M-8 9V-7M0 9V-3M8 9V-7M-11-7h6M5-7h6'],river:['River','#6fb3c9','M-9-10q10 5 4 10t6 10M1-10q10 5 4 10t6 10'],danger:['Danger','#e0604a','M-9-8L9 8M9-8L-9 8']};
-const S={resources:[],groups:[],hexes:[],ledger:[],projects:[],reports:[],expedition:[],jobs:[],clocks:[],events:[],techs:[],stages:[],regions:[],dmnotes:[],codes:[],explorators:[]};
+const S={resources:[],groups:[],hexes:[],ledger:[],projects:[],reports:[],expedition:[],jobs:[],clocks:[],events:[],techs:[],stages:[],regions:[],dmnotes:[],codes:[],explorators:[],npcs:[],npcnotes:[]};
 let db=null,sel='',admin=false,lastEvent=null,leads=false,all=false,open=null,busy=false,ready=new Set();
 let me='';try{me=localStorage.getItem('exp-me')||''}catch{}
 const by=(c,id)=>S[c].find(x=>x.id===id),gname=id=>by('groups',id)?.name||'The camp',n=v=>Number(v)||0;
@@ -310,6 +325,7 @@ function overview(){
    `<a class="card" href="#threats"><h3>Threat clocks</h3>${[...S.clocks].sort((a,b)=>filled(b)/(n(b.size)||6)-filled(a)/(n(a.size)||6)).map(k=>{const z=n(k.size)||6,f=filled(k);return`<span class="tl ${f>=z-1?'lead':''}"><span title="${esc(k.name)}">${esc(k.name)}</span><span>${f>=z?'Happened':f+' of '+z}</span></span>`}).join('')||'<span class="soft">No known threats</span>'}</a>`+
    c('morale','Expedition morale',m+' of 10',mood(m),m<=3)+
    c('groups','Groups',S.groups.length,S.groups.map(g=>g.name).join(', ')||'No groups yet')+
+   c('npcs','NPCs',S.npcs.length,npcs()[0]?'Latest news: '+npcs()[0].name:'Nobody met yet')+
    c('projects','Camp projects',(S.projects.length-open.length)+' of '+S.projects.length,'finished. '+(open.some(begun)?'Under way: '+few(open.filter(begun)):open.length?'None under way':''))+
    c('upgrades','Camp upgrades',S.techs.filter(done).length+' of '+S.techs.length,can.length?'unlocked. Affordable now: '+few(can):'unlocked')+
    c('explorators','Explorators','Level '+xLevel(),remains()+' Pale remains in store. '+lvText())+
@@ -358,7 +374,7 @@ function draw(){
       note=u?(q<=0?'Run out':q<u?'Short this week':w+(w===1?' week left':' weeks left')):low?'Running low':x.unit,
       tag=admin?'button':'div';
     return`<${tag} class="sup ${low?'low':''}" title="${esc(x.unit)}${u?', '+fmt(u)+' used a week':''}" ${admin?`data-open="store" data-id="${esc(x.id)}" aria-label="Edit ${esc(x.name)}, ${fmt(q)} in store"`:''}><span>${esc(x.name)}</span><b>${fmt(q)}</b><small>${esc(note)}</small></${tag}>`}).join('')+(S.explorators.length?`<${admin?'button':'div'} class="sup" ${admin?'data-open="remains" aria-label="Add or remove Pale remains, '+remains()+' in store"':''}><span>Pale remains</span><b>${remains()}</b><small>${nextLv()?nextLv()+' to spend for level '+(xLevel()+1):'Level '+xLevel()}</small></${admin?'button':'div'}>`:'')||'<span class="soft" style="padding:12px 0">No supplies listed yet.</span>';
-  $('groupList').innerHTML=S.groups.map(g=>`<article class="card"><h3><span class="flag" style="background:${color(g)}"></span>${esc(g.name)}</h3><p>${esc(g.doing||'No current objective.')}</p><p class="soft">${g.hex?'At '+label(g.hex)+(by('hexes',g.hex)?.name?', '+esc(by('hexes',g.hex).name):''):'Not on the map'}</p>${g.members?`<p class="soft">Members: ${esc(g.members)}</p>`:''}${g.meets?`<p class="soft">Plays: ${esc(g.meets)}</p>`:''}${admin?`<p class="soft">Report code: <b style="color:var(--ink);user-select:all">${esc(by('codes',g.id)?.code||'none yet')}</b></p>`:''}<div class="row">${btn('group',g.id,'Edit')}${btn('code',g.id,by('codes',g.id)?'New code':'Create code')}</div></article>`).join('')||empty('No groups yet. Add the first one.');
+  $('groupList').innerHTML=S.groups.map(g=>`<article class="card"><h3><span class="flag" style="background:${color(g)}"></span>${esc(g.name)}</h3><p>${esc(g.doing||'No current objective.')}</p><p class="soft">${g.hex?'At '+label(g.hex)+(by('hexes',g.hex)?.name?', '+esc(by('hexes',g.hex).name):''):'Not on the map'}</p>${g.members?`<p class="soft">Members: ${esc(g.members)}</p>`:''}${g.meets?`<p class="soft">Plays: ${esc(g.meets)}</p>`:''}${admin?`<p class="soft">Group code: <b style="color:var(--ink);user-select:all">${esc(by('codes',g.id)?.code||'none yet')}</b></p>`:''}<div class="row">${btn('group',g.id,'Edit')}${btn('code',g.id,by('codes',g.id)?'New code':'Create code')}</div></article>`).join('')||empty('No groups yet. Add the first one.');
   const state=p=>built(p)?2:begun(p)?0:1;$('projectList').innerHTML=[...S.projects].sort((a,b)=>state(a)-state(b)||n(a.at)-n(b.at)||String(a.name).localeCompare(b.name)).map(p=>{
     const cost=Object.entries(p.cost||{}).filter(([,v])=>n(v)>0),done=cost.length>0&&cost.every(([r,v])=>given(p.id,r)>=n(v));
     return`<article class="card"><h3>${esc(p.name)}</h3><p>${esc(p.effect)}</p>${gearText(p)}${done?'<p class="lead">Finished</p>':cost.map(([r,v])=>`<div class="need"><span>${esc(by('resources',r)?.name||'Removed supply')}</span><span>${fmt(given(p.id,r))} of ${fmt(n(v))}</span><div class="bar"><i style="width:${Math.max(0,Math.min(100,given(p.id,r)/n(v)*100))}%"></i></div></div>`).join('')}<div class="row">${done?'':btn('give',p.id,'Contribute','go')}${btn('project',p.id,'Edit')}</div></article>`}).join('')||empty('No projects proposed.');
@@ -370,7 +386,7 @@ function draw(){
   const m=morale();$('moraleBox').className=m<=3?'bad':'';
   $('moraleBox').innerHTML=`<div class="row" style="align-items:baseline"><span id="mood">${m}</span><span class="soft">of 10, ${mood(m).toLowerCase()}</span></div><div class="pips">${[...Array(10)].map((_,i)=>`<i class="${i<m?'y':''}"></i>`).join('')}</div><p class="soft">${m<=3?'Low morale brings worse events.':'It rises and falls with what the groups achieve and lose. Running short of a weekly supply lowers it.'}</p>`;
   const mv=byTime().filter(e=>n(e.morale)).reverse().slice(0,5);$('moved').innerHTML=mv.length?'<h3>What moved it lately</h3>'+mv.map(e=>`<div class="log"><span class="soft">Week ${n(e.day)}</span><div><b>${esc(gname(e.by))}</b>: ${esc(e.why)}</div><b>${e.morale>0?'+':'−'}${Math.abs(n(e.morale))}</b></div>`).join(''):'';
-  drawWeek();drawEvents();drawX();
+  drawWeek();drawEvents();drawX();drawNpcs();
   $('tree').innerHTML='<svg aria-hidden="true"></svg>'+TIERS.map(t=>`<div><h3 class="tier">Tier ${t}</h3>${S.techs.filter(x=>n(x.tier)===t).sort((a,b)=>n(a.at)-n(b.at)).map(x=>{
     const d=done(x),miss=wants(x).filter(w=>!done(w)),cost=Object.entries(x.cost||{}).filter(([,v])=>n(v)>0);
     return`<article class="card tech ${d?'done':miss.length?'shut':''}" data-tech="${esc(x.id)}"><h3>${esc(x.name)}</h3><p>${esc(x.effect)}</p>${gearText(x)}<p class="soft">${d?'<b>Unlocked</b>':'Costs '+(cost.map(([r,v])=>fmt(n(v))+' '+esc(by('resources',r)?.name||'removed supply')).join(', ')||'nothing')}</p>${miss.length?`<p class="lead">Needs ${miss.map(w=>esc(w.name)).join(' and ')}</p>`:''}<div class="row">${d?btn('relock',x.id,'Lock again'):miss.length?'':btn('study',x.id,'Unlock','go')}${btn('tech',x.id,'Edit')}</div></article>`}).join('')}</div>`).join('');
@@ -504,6 +520,18 @@ const playedIn=e=>plays(e).map(w=>n(w.day));
 // A played event leaves the draw until the DM puts it back. Undoing the week puts it back too
 const spent=e=>plays(e).some(w=>n(w.at)>n(e.back)),out=e=>!!e.off||spent(e);
 const canDraw=(e,m=morale())=>!out(e)&&(e.when==='low'?m<=3:e.when==='high'?m>=7:true)&&!P().events.some(x=>isEvent(x,e));
+// People met. What is known lives in its own records, so groups never overwrite each other
+const MOOD={unknown:'Not sure yet',friendly:'Friendly',wary:'Wary',hostile:'Hostile',missing:'Missing',dead:'Dead'};
+const known=i=>S.npcnotes.filter(x=>x.npc===i).sort((a,b)=>n(a.at)-n(b.at));
+const attitude=i=>known(i).filter(x=>MOOD[x.mood]).pop()?.mood||'unknown';
+const npcs=()=>{const t=x=>Math.max(n(x.at),...known(x.id).map(k=>n(k.at)));return[...S.npcs].sort((a,b)=>t(b)-t(a))};
+function drawNpcs(){
+  const q=$('npcFind').value.trim().toLowerCase(),md=$('npcMood').value,g=$('npcBy').value;
+  $('npcMood').innerHTML='<option value="">Any</option>'+Object.entries(MOOD).map(([k,t])=>`<option value="${k}">${t}</option>`).join('');$('npcMood').value=md;
+  $('npcBy').innerHTML='<option value="">Any group</option>'+S.groups.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');$('npcBy').value=by('groups',g)?g:'';
+  const rows=npcs().filter(x=>{const k=known(x.id);return(!md||attitude(x.id)===md)&&(!$('npcBy').value||x.by===g||k.some(y=>y.by===g))&&(!q||[x.name,x.who,x.place,...k.flatMap(y=>[y.text,y.author])].join(' ').toLowerCase().includes(q))});
+  $('npcList').innerHTML=rows.map(x=>{const a=attitude(x.id);return`<article class="rep npc"><div class="soft"><b style="color:var(--${a==='hostile'?'hot':'ink'})">${MOOD[a]}</b>${x.place?'<br>'+esc(x.place):''}<br>Met by ${esc(gname(x.by))}, week ${n(x.day)}</div><div><h3>${esc(x.name)}</h3>${x.who?`<p>${esc(x.who)}</p>`:''}${known(x.id).map(k=>`<div class="know"><p>${esc(k.text)}</p><p class="soft">${esc(gname(k.by))}${k.author?', '+esc(k.author):''}, week ${n(k.day)} ${btn('npcnote',k.id,'Edit','txt')}</p></div>`).join('')}<div class="row acts"><button class="playeronly" data-open="learn" data-id="${esc(x.id)}">Add what you know</button>${btn('learned',x.id,'Add what is known')}${btn('npc',x.id,'Edit','txt')}</div></div></article>`}).join('')||empty(S.npcs.length?'Nobody matches that.':'Nobody has been added yet.');
+}
 function drawEvents(){
   if(!admin){$('evRows').innerHTML=$('evNow').innerHTML=$('evCount').innerHTML='';return}
   const m=morale(),wk=P().events,q=$('evFind').value.trim().toLowerCase(),kind=$('evKind').value,st=$('evState').value,now=e=>canDraw(e,m),f=document.activeElement,keep=f?.closest?.('#evRows')&&[f.dataset.id||f.dataset.off,f.dataset.open||'off'];
@@ -613,7 +641,13 @@ const D={
   if(!window.claude?.sendReport)throw Error('Reports can only be sent from the public site.');
   await window.claude.sendReport(v);try{localStorage.setItem('exp-draft',JSON.stringify({code:v.code,author:v.author}))}catch{}
   lastEvent={t:'Report sent',lines:['Thank you. It is now on the Reports page.']};return()=>show('result')}}},
- code:i=>{const g=by('groups',i),c=by('codes',i);return g&&{t:(c?'New code for ':'Create a code for ')+g.name+'?',h:c?'The current code stops working straight away. Reports already sent stay.':'Anyone with the code can write reports as this group. It gives no other access.',f:[],ok:c?'Replace code':'Create code',go:async()=>{
+ npc:i=>{const x=by('npcs',i)||{};return{t:i?'Edit '+x.name:'Add an NPC',h:i?'':'Players see this as soon as you save it.',f:[{k:'name',l:'Name, or what people call them',v:x.name},{k:'who',l:'Who they are',v:x.who},{k:'place',l:'Where they were met',v:x.place},...(i?[]:[...moodField(),{k:'text',l:'What is known',t:'area'}]),{k:'by',l:'Met by',t:'sel',v:i?x.by||'':me,o:[['','The camp'],...S.groups.map(g=>[g.id,g.name])]},{k:'day',l:'Expedition week',t:'num',v:x.day||today()}],del:i&&'npcs',wipe:()=>Promise.all(known(i).map(k=>db.doc('npcnotes/'+k.id).delete())),go:async v=>{need(v.name,'A name');const k=i||id();
+  if(!i&&npcs().some(q=>q.name.trim().toLowerCase()===v.name.toLowerCase()))throw Error('There is already an NPC with that name.');
+  await db.doc('npcs/'+k)[i?'update':'set']({...(i?{}:{at:Date.now()}),name:v.name,who:v.who,place:v.place,by:v.by,day:n(v.day)});
+  if(!i&&(v.text||v.mood))await db.doc('npcnotes/'+id()).set({at:Date.now(),npc:k,text:v.text||'No details yet.',mood:v.mood,by:v.by,author:'',day:n(v.day)})}}},
+ learned:i=>noteForm(i),npcnote:i=>{const k=by('npcnotes',i);return k&&noteForm(k.npc,k)},
+ meet:()=>npcForm(''),learn:i=>npcForm(i),
+ code:i=>{const g=by('groups',i),c=by('codes',i);return g&&{t:(c?'New code for ':'Create a code for ')+g.name+'?',h:c?'The current code stops working straight away. Reports already sent stay.':'Anyone with the code can write reports and add NPCs as this group. It gives no other access.',f:[],ok:c?'Replace code':'Create code',go:async()=>{
   const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',b=[];while(b.length<8){const x=crypto.getRandomValues(new Uint8Array(1))[0];if(x<248)b.push(A[x%31])}
   const code=b.slice(0,4).join('')+'-'+b.slice(4).join('');await db.doc('codes/'+i).set({code});lastEvent={t:code,lines:['Give this code to '+g.name+'. You can find it again on the Groups page.']};return()=>show('result')}}},
  hex:i=>{const h=by('hexes',i);return{t:(h?'Edit ':'Chart ')+label(i),f:[{k:'terrain',l:'Terrain',t:'sel',v:h?.terrain||'jungle',o:Object.entries(TER).map(([k,t])=>[k,t[0]])},{k:'name',l:'Place name, if it has one',v:h?.name},{k:'note',l:'What is known',t:'area',v:h?.note}],del:h&&'hexes',go:v=>db.doc('hexes/'+i).set({...v,by:h?h.by||'':me,day:h?n(h.day):today()})}},
@@ -621,6 +655,17 @@ const D={
  camp:()=>{const x=by('expedition','main')||{};return{t:'Expedition settings',f:[{k:'name',l:'Expedition name',v:x.name},{k:'pitch',l:'One-line introduction',t:'area',v:x.pitch},{k:'morale',l:'Starting morale, 0 to 10',t:'num',v:x.morale??7},{k:'index',l:'Where the Pale Dial starts',t:'num',v:x.index??12},{k:'crews',l:'Crews at the start',h:'gains and losses are added to this',t:'num',v:x.crews??10},{k:'dose',l:'Medicine each hurt crew uses',t:'num',v:dose()},{k:'marks',l:'Total Pale remains spent for each level, 2 to 11',v:marks().join(', ')},{k:'slots',l:'Levels at which a character gains an attunement slot',v:slots().join(', ')}],extra:Object.values(S).flat().some(d=>d.sample)?'clear':'',go:v=>{need(v.name,'A name');const mk=v.marks.split(/[\s,]+/).filter(Boolean).map(Number);if(mk.length!==LV.length||mk.some((q,k)=>q!==Math.floor(q)||q<=(k?mk[k-1]:0)))throw Error('Enter '+LV.length+' whole numbers for the levels, each higher than the last.');const sl=v.slots.split(/[\s,]+/).filter(Boolean).map(Number);if(!sl.length||sl.some((q,k)=>q!==Math.floor(q)||q<1||q>20||(k&&q<=sl[k-1])))throw Error('Enter the attunement levels as whole numbers from 1 to 20, each higher than the last.');return db.doc('expedition/main').set({marks:mk,slots:sl,name:v.name,pitch:v.pitch,morale:clamp(Math.round(n(v.morale)),0,10),index:clamp(Math.round(n(v.index)),0,100),crews:clamp(Math.floor(n(v.crews)),0,200),dose:clamp(Math.floor(n(v.dose)),1,20)})}}},
  clear:()=>({t:'Clear the sample content?',h:'Removes the untouched example groups, map hexes, projects, reports, threats, events and upgrades for everyone. Anything you added or edited is kept. The whole ledger is emptied, so stock starts at zero, upgrades are locked again, the workforce, morale and the Pale Dial return to their starting values and the calendar returns to week 1. This cannot be undone.',f:[],ok:'Clear samples',go:async()=>{const keep=S.clocks.filter(c=>!c.sample).map(c=>[c.id,filled(c)]);for(const[c,b]of keep)await db.doc('clocks/'+c).update({base:b,start:1});for(const c of['groups','hexes','projects','reports','clocks','events','techs','ledger'])for(const d of S[c].filter(d=>d.sample||c==='ledger'))await db.doc(c+'/'+d.id).delete()}})
 };
+const moodField=(v='',later)=>[{k:'mood',l:'Their attitude to the expedition',t:'sel',v,o:[['',later?'No change':'Not sure yet'],...Object.entries(MOOD).filter(([k])=>later||k!=='unknown')]}];
+function noteForm(i,k){const x=by('npcs',i);return x&&{t:k?'Edit what is known':'What is known about '+x.name,f:[{k:'text',l:'What is known',t:'area',v:k?.text},...moodField(k?.mood,true),{k:'by',l:'From',t:'sel',v:k?k.by||'':me,o:[['','The camp'],...S.groups.map(g=>[g.id,g.name])]},{k:'author',l:'Written by, if it was one character',v:k?.author},{k:'day',l:'Expedition week',t:'num',v:k?.day||today()}],del:k&&'npcnotes',go:v=>{need(v.text,'What is known');const o={npc:i,text:v.text,mood:v.mood,by:v.by,author:v.author,day:n(v.day)};return k?db.doc('npcnotes/'+k.id).update(o):db.doc('npcnotes/'+id()).set({at:Date.now(),...o})}}}
+const stored=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch{return{}}};
+function npcForm(i){
+  const x=by('npcs',i);if(i&&!x)return;const key='exp-npc-'+(i||'new'),d={...(({code,author})=>({code,author}))(stored('exp-draft')),...stored(key)};
+  return{t:x?'What do you know about '+x.name+'?':'Add an NPC',h:'Use the code your DM gave your group. Everyone can read this once you send it, and only the DM can change it.',f:[{k:'code',l:'Group code',v:d.code},{k:'author',l:'Written by, if it is one character',v:d.author},...(x?[]:[{k:'name',l:'Name, or what you call them',v:d.name},{k:'who',l:'Who they are',v:d.who},{k:'place',l:'Where you met them',v:d.place}]),{k:'text',l:'What you know',t:'area',v:d.text},...moodField(d.mood,!!x)],ok:'Send',draft:key,go:async v=>{
+    need(v.code,'Your group code');if(!x)need(v.name,'A name');need(v.text,'What you know');
+    if(!window.claude?.sendNpc)throw Error('NPCs can only be sent from the public site.');
+    await window.claude.sendNpc({...v,npc:i});
+    try{localStorage.removeItem(key);localStorage.setItem('exp-draft',JSON.stringify({...stored('exp-draft'),code:v.code,author:v.author}))}catch{}
+    lastEvent={t:'Sent',lines:['Thank you. It is now on the NPCs page.']};return()=>show('result')}}}
 function show(k,i='',vals){
   if(!db||!ready.has('all'))return say('The records have not loaded yet.');
   const d=D[k]?.(i);if(!d)return;open={k,i,d};$('dt').textContent=d.t;
@@ -640,14 +685,14 @@ async function run(f){
   busy=false;
 }
 $('form').addEventListener('change',showEvent);
-$('form').addEventListener('input',()=>{if(open?.d.draft)try{localStorage.setItem('exp-draft',JSON.stringify(vals()))}catch{}});
+$('form').addEventListener('input',()=>{if(open?.d.draft)try{localStorage.setItem(open.d.draft===true?'exp-draft':open.d.draft,JSON.stringify(vals()))}catch{}});
 $('form').addEventListener('submit',e=>{e.preventDefault();run(async()=>open.d.go(vals()))});
 $('dlg').addEventListener('close',()=>{if(!$('dlg').open)open=null});
 document.addEventListener('click',e=>{
   const o=e.target.closest('[data-open]');
   if(o){if(o.dataset.open==='move'){if(!me)return say('Choose your group under "Acting as" first.');say('');db.doc('groups/'+me).update({hex:o.dataset.id}).catch(()=>say('The move was not saved. Only the DM can make changes.'));return}return show(o.dataset.open,o.dataset.id)}
   if(e.target.id==='no')$('dlg').close();
-  if(e.target.id==='del'){const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Delete for everyone?';return}run(()=>db.doc(open.d.del+'/'+open.i).delete())}
+  if(e.target.id==='del'){const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Delete for everyone?';return}const o=open;run(async()=>{await o.d.wipe?.();await db.doc(o.d.del+'/'+o.i).delete()})}
   const of=e.target.closest('[data-off]');if(of&&admin&&db){const x=by('events',of.dataset.off);if(x){say('');db.doc('events/'+x.id).update(out(x)?{off:false,back:Date.now()}:{off:true}).catch(()=>say('The change was not saved. Check your connection and try again.'))}}
   const jb=e.target.closest('[data-job]');if(jb&&admin&&db){const j=by('jobs',jb.dataset.job);if(j)editPlan(p=>{const x=p.jobs[j.id]={n:put(j),s:stance(j)};if(jb.dataset.s)x.s=jb.dataset.s;else x.n=Math.max(0,x.n+n(jb.dataset.d))})}
   const h=e.target.closest('.hex');if(h){sel=h.dataset.hex;drawMap()}
@@ -661,6 +706,7 @@ $('sea').addEventListener('keydown',e=>{
 route();
 $('me').addEventListener('change',e=>{me=e.target.value;try{localStorage.setItem('exp-me',me)}catch{}});
 ['evFind','evKind','evState','evSort'].forEach(i=>$(i).addEventListener('input',drawEvents));
+['npcFind','npcMood','npcBy'].forEach(i=>$(i).addEventListener('input',drawNpcs));
 $('peek').addEventListener('click',()=>{asDM(false);$('peeking').hidden=false});
 $('unpeek').addEventListener('click',()=>{asDM(true);$('peeking').hidden=true});
 $('leads').addEventListener('click',()=>{leads=!leads;$('leads').setAttribute('aria-pressed',leads);$('leads').textContent=leads?'Show all reports':'Open leads only';draw()});

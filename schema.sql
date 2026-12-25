@@ -22,7 +22,7 @@ grant select on public.records to anon, authenticated;
 grant insert, update, delete on public.records to authenticated;
 
 create policy "players read public records" on public.records for select to anon, authenticated
-  using (collection in ('expedition','resources','groups','hexes','ledger','projects','reports','clocks','techs','jobs','explorators') or (select public.is_dm()));
+  using (collection in ('expedition','resources','groups','hexes','ledger','projects','reports','clocks','techs','jobs','explorators','npcs','npcnotes') or (select public.is_dm()));
 create policy "dm adds" on public.records for insert to authenticated with check ((select public.is_dm()));
 create policy "dm edits" on public.records for update to authenticated using ((select public.is_dm())) with check ((select public.is_dm()));
 create policy "dm deletes" on public.records for delete to authenticated using ((select public.is_dm()));
@@ -52,3 +52,33 @@ begin
 end $$;
 revoke all on function public.submit_report(text, text, text, text, boolean) from public;
 grant execute on function public.submit_report(text, text, text, text, boolean) to anon, authenticated;
+
+-- Lets players add an NPC, or add what they know about one, with their group's code.
+create or replace function public.submit_npc(p_code text, p_text text, p_npc text default '', p_name text default '', p_who text default '', p_place text default '', p_mood text default '', p_author text default '')
+returns void language plpgsql security definer set search_path = '' as $$
+declare v_group text; v_day numeric; v_npc text := coalesce(p_npc, ''); v_at numeric := floor(extract(epoch from clock_timestamp()) * 1000);
+  v_code text := regexp_replace(upper(coalesce(p_code, '')), '[^A-Z0-9]', '', 'g');
+begin
+  if length(v_code) < 8 then raise exception 'bad_code'; end if;
+  select c.id into v_group from public.records c
+    join public.records g on g.collection = 'groups' and g.id = c.id
+    where c.collection = 'codes' and regexp_replace(upper(c.data->>'code'), '[^A-Z0-9]', '', 'g') = v_code limit 1;
+  if v_group is null then raise exception 'bad_code'; end if;
+  if length(trim(coalesce(p_text, ''))) = 0 or (v_npc = '' and length(trim(coalesce(p_name, ''))) = 0) then raise exception 'empty'; end if;
+  if length(p_text) > 20000 or greatest(length(p_name), length(p_who), length(p_place), length(p_author)) > 300 then raise exception 'too_long'; end if;
+  if coalesce(p_mood, '') not in ('', 'unknown', 'friendly', 'wary', 'hostile', 'missing', 'dead') then raise exception 'bad_mood'; end if;
+  perform pg_advisory_xact_lock(hashtext('npcs'));
+  if (select count(*) from public.records where collection = 'npcnotes' and data->>'via' = 'code' and data->>'by' = v_group
+      and (data->>'at')::numeric > v_at - 600000) >= 20 then raise exception 'too_many'; end if;
+  select 1 + coalesce(sum((data->>'days')::numeric), 0) into v_day from public.records where collection = 'ledger';
+  if v_npc = '' then
+    if exists (select 1 from public.records where collection = 'npcs' and lower(trim(data->>'name')) = lower(trim(p_name))) then raise exception 'exists'; end if;
+    v_npc := gen_random_uuid()::text;
+    insert into public.records (collection, id, data) values ('npcs', v_npc, jsonb_build_object('at', v_at, 'day', v_day, 'by', v_group, 'via', 'code',
+      'name', trim(p_name), 'who', trim(coalesce(p_who, '')), 'place', trim(coalesce(p_place, ''))));
+  elsif not exists (select 1 from public.records where collection = 'npcs' and id = v_npc) then raise exception 'gone'; end if;
+  insert into public.records (collection, id, data) values ('npcnotes', gen_random_uuid()::text, jsonb_build_object('at', v_at, 'day', v_day, 'by', v_group, 'via', 'code',
+    'npc', v_npc, 'text', trim(p_text), 'mood', coalesce(p_mood, ''), 'author', trim(coalesce(p_author, ''))));
+end $$;
+revoke all on function public.submit_npc(text, text, text, text, text, text, text, text) from public;
+grant execute on function public.submit_npc(text, text, text, text, text, text, text, text) to anon, authenticated;
