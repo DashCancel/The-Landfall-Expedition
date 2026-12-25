@@ -47,7 +47,7 @@ nav{width:100%;border-bottom:1px solid var(--line)}
   <div class="head"><h1 id="name">The Landfall Expedition</h1><div id="day">Week 1</div></div>
   <p id="pitch" class="soft" style="max-width:65ch;margin-top:6px">Several groups, one camp, one map.</p>
   <div class="head" style="margin-top:8px">
-    <nav aria-label="Pages"><a href="#home">Base camp</a><a href="#week">This week</a><a href="#dial">Pale Dial</a><a href="#map">Map</a><a href="#threats">Threats</a><a href="#morale">Morale</a><a href="#groups">Groups</a><a href="#projects">Projects</a><a href="#upgrades">Upgrades</a><a href="#reports">Reports</a><a href="#ledger">Ledger</a><a href="#events" class="dmonly">Events</a><a href="#dm" class="dmonly">DM notes</a></nav>
+    <nav aria-label="Pages"><a href="#home">Base camp</a><a href="#week">This week</a><a href="#dial">Pale Dial</a><a href="#map">Map</a><a href="#threats">Threats</a><a href="#morale">Morale</a><a href="#groups">Groups</a><a href="#projects">Projects</a><a href="#upgrades">Upgrades</a><a href="#explorators">Explorators</a><a href="#reports">Reports</a><a href="#ledger">Ledger</a><a href="#events" class="dmonly">Events</a><a href="#dm" class="dmonly">DM notes</a></nav>
     <div class="row edit"><label for="me" class="soft">Acting as</label><select id="me"></select><button data-open="take">Take supplies</button><button data-open="bring">Bring back</button><button data-open="store">Add a supply</button><button data-open="camp">Settings</button><button id="peek">View as a player</button></div>
   </div>
 </header>
@@ -100,6 +100,7 @@ body.dm .job{grid-template-columns:minmax(0,1.5fr) minmax(150px,.8fr) 290px}
    <li>Each hurt crew uses <span id="doseText">2</span> Medicine. If the camp does not have enough left, roll a d6 for each untreated crew: on 1 or 2 it has lost too many to go on and is gone, on 3 to 6 it misses next week.</li>
    <li>Two or more crews at rest raise morale by 1, unless an upgrade makes one enough. Each supply that runs short lowers it by 1, and so does a week when any crew is lost.</li>
    <li>At morale 3 or less, two crews refuse to work. At 8 or more, volunteers add one extra crew.</li>
+   <li><b>Running costs:</b> some projects and upgrades use up a supply every week. If it runs short, morale falls by 1, as with Food.</li>
    <li>More hands mean more mouths: the camp eats more as the workforce grows, and less as it shrinks.</li></ul></details>
 </div></section>
 
@@ -175,6 +176,23 @@ details{border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:700;
 @media(max-width:700px){.rep{grid-template-columns:minmax(0,1fr)}}
 .log{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
 </style>
+<style>
+#xtree{margin-top:18px}.xrow{display:grid;grid-template-columns:74px repeat(7,minmax(0,1fr));gap:0 12px}
+.xrow>div{padding-block:7px;display:grid}.xhead{position:sticky;top:60px;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}.xhead b{font:600 18px/1.1 Grenze,serif;align-self:end}
+.xlv{align-content:center;font:600 34px/1 Grenze,serif;text-align:center;color:var(--soft)}.xlv small{display:block;font:400 14px/1.3 "Alegreya Sans",sans-serif;margin-top:4px}.xrow.open .xlv{color:var(--ink)}.xrow.cleared .xlv{color:var(--hot)}
+.xrow .gap::before{content:"";width:2px;background:var(--line);justify-self:center;opacity:.55}.xrow .gap.end::before{content:none}
+#xtree .card{position:relative;padding:12px;gap:4px;font-size:15px;line-height:1.35;align-content:start}#xtree .card h3{font-size:19px;overflow-wrap:break-word}#xtree .card p{overflow-wrap:break-word}
+#xtree .card .soft{font-size:14px}#xtree .fam{display:none}#xtree button{min-height:40px;font-size:15px;padding:6px 10px}
+.rar{font-weight:700;font-size:14px}.rar i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--c)}
+.xrow .card{border:1px solid transparent}.xrow.shut .card{background:var(--bg);border:1px dashed var(--line)}.xrow .card.got{background:var(--ink);color:#25152a}.card.got .soft{color:#5c4463}.card.got button{border-color:#5c4463}
+@media(min-width:1272px){#xtree{width:min(1720px,100vw - 48px);margin-left:50%;transform:translateX(-50%)}}
+@media(max-width:1180px){.xhead,.xrow .gap{display:none!important}.xrow{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px;margin-top:26px}.xrow>div{padding:0}.xlv{grid-column:1/-1;text-align:left}#xtree .fam{display:block}}
+</style>
+<section id="explorators" class="page band" hidden><div class="wrap">
+  <div class="head"><h2>Explorators</h2><button class="edit" data-open="xitem">Add an item</button></div>
+  <p class="soft" style="max-width:72ch">What the camp can put in the hands of those who go out. Each group can take one of every unlocked item on an outing, and brings it back afterwards. Anything used up is replaced. A level opens once every item on the level above it is unlocked.</p>
+  <div id="xtree"></div>
+</div></section>
 <section id="reports" class="page band" hidden><div class="wrap"><div class="head"><h2>Field reports</h2><div class="row"><button id="leads" aria-pressed="false">Open leads only</button><button class="go edit" data-open="report">Write a report</button><button class="go playeronly" data-open="player">Write a report</button></div></div><div id="reportList"></div></div></section>
 <section id="ledger" class="page band" hidden><div class="wrap"><h2>Supply ledger</h2><p class="soft">Stock and the calendar are worked out from these entries. Undoing one puts everything back.</p><div id="log"></div><button id="more" class="txt" hidden>Show all entries</button></div></section>
 
@@ -232,7 +250,7 @@ dialog::backdrop{background:#0b050dcc}
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const COLS=16,ROWS=15,COLORS={Coral:'#ff7a59',Gold:'#f2c14e',Sky:'#6fc3e8',Lime:'#b5d96b',Pink:'#f29ac0',White:'#ffffff'};
 const TER={camp:['Camp','#f3e8dc','M-11 9L0-9L11 9ZM0-9V9'],coast:['Coast','#e3c48d','M-12 2q4-5 8 0t8 0t8 0M-12 8q4-5 8 0t8 0t8 0'],sea:['Sea','#4b93a8','M-12-2q4-5 8 0t8 0t8 0M-12 6q4-5 8 0t8 0t8 0'],jungle:['Jungle','#5fa06a','M-7 8V0M-13 1L-7-9L-1 1ZM6 10V3M0 4L6-6L12 4Z'],plains:['Plains','#c5c069','M-10 7l-2-7M-10 7l2-7M0 5l-2-7M0 5l2-7M10 8l-2-7M10 8l2-7'],hills:['Hills','#b98a5e','M-14 7q7-14 14 0M-2 7q8-16 16 0'],mountain:['Mountains','#a79dbf','M-14 8L-5-9L3 8M-1 0L6-7L14 8'],swamp:['Swamp','#7f9a86','M-12 7h24M-7 7v-12M0 7v-15M7 7v-10'],desert:['Desert','#e2a45a','M-13 5q8-10 14 0q6-7 12 0M-9-4h7'],ruins:['Ruins','#cf9bb5','M-12 9h24M-8 9V-7M0 9V-3M8 9V-7M-11-7h6M5-7h6'],river:['River','#6fb3c9','M-9-10q10 5 4 10t6 10M1-10q10 5 4 10t6 10'],danger:['Danger','#e0604a','M-9-8L9 8M9-8L-9 8']};
-const S={resources:[],groups:[],hexes:[],ledger:[],projects:[],reports:[],expedition:[],jobs:[],clocks:[],events:[],techs:[],stages:[],regions:[],dmnotes:[],codes:[]};
+const S={resources:[],groups:[],hexes:[],ledger:[],projects:[],reports:[],expedition:[],jobs:[],clocks:[],events:[],techs:[],stages:[],regions:[],dmnotes:[],codes:[],explorators:[]};
 let db=null,sel='',admin=false,lastEvent=null,leads=false,all=false,open=null,busy=false,ready=new Set();
 let me='';try{me=localStorage.getItem('exp-me')||''}catch{}
 const by=(c,id)=>S[c].find(x=>x.id===id),gname=id=>by('groups',id)?.name||'The camp',n=v=>Number(v)||0;
@@ -258,7 +276,7 @@ async function syncStage(){
 const mood=m=>m<=0?'Breaking':m<=3?'Low':m<=6?'Uneasy':m<=8?'Steady':'High';
 const done=t=>S.ledger.some(e=>e.tech===t.id);
 const wants=t=>(t.needs||[]).map(i=>by('techs',i)).filter(Boolean);
-const upkeep=r=>Math.max(0,n(r.upkeep)+n(r.each)*inCamp()-owned().filter(t=>t.cutRes===r.id).reduce((a,t)=>a+n(t.cut),0));
+const upkeep=r=>Math.max(0,n(r.upkeep)+n(r.each)*inCamp()+owned().filter(t=>t.useRes===r.id).reduce((a,t)=>a+n(t.use),0)-owned().filter(t=>t.cutRes===r.id).reduce((a,t)=>a+n(t.cut),0));
 // Finished projects and unlocked upgrades
 const owned=()=>[...S.projects.filter(built),...S.techs.filter(done)];
 const effects=e=>[...Object.entries(e.changes||{}).filter(([,v])=>n(v)).map(([r,v])=>(v>0?'+':'−')+fmt(Math.abs(v))+' '+(by('resources',r)?.name||'removed supply')),...(n(e.crew)?[(e.crew>0?'+':'−')+cr(e.crew)]:[]),...(n(e.morale)?[(e.morale>0?'+':'−')+Math.abs(e.morale)+' morale']:[]),...(n(e.index)?['Pale Dial '+(e.index>0?'+':'−')+Math.abs(e.index)]:[]),...(e.indexTo!=null?['Pale Dial returns to '+n(e.indexTo)]:[]),...Object.entries(e.ticks||{}).filter(([,v])=>n(v)).map(([c,v])=>(by('clocks',c)?.name||'Removed threat')+(v>0?' +':' −')+Math.abs(v))].join(', ');
@@ -289,6 +307,7 @@ function overview(){
    c('groups','Groups',S.groups.length,S.groups.map(g=>g.name).join(', ')||'No groups yet')+
    c('projects','Camp projects',(S.projects.length-open.length)+' of '+S.projects.length,'finished. '+(open.some(begun)?'Under way: '+few(open.filter(begun)):open.length?'None under way':''))+
    c('upgrades','Camp upgrades',S.techs.filter(done).length+' of '+S.techs.length,can.length?'unlocked. Affordable now: '+few(can):'unlocked')+
+   c('explorators','Explorators',S.explorators.filter(got).length+' of '+S.explorators.length,'items unlocked'+(xOpen()?'. Level '+xOpen()+' is open':''))+
    c('reports','Field reports',S.reports.length,rep?'Latest: '+rep.title:'No reports yet');
 }
 addEventListener('hashchange',route);
@@ -346,7 +365,7 @@ function draw(){
   const m=morale();$('moraleBox').className=m<=3?'bad':'';
   $('moraleBox').innerHTML=`<div class="row" style="align-items:baseline"><span id="mood">${m}</span><span class="soft">of 10, ${mood(m).toLowerCase()}</span></div><div class="pips">${[...Array(10)].map((_,i)=>`<i class="${i<m?'y':''}"></i>`).join('')}</div><p class="soft">${m<=3?'Low morale brings worse events.':'It rises and falls with what the groups achieve and lose. Running short of a weekly supply lowers it.'}</p>`;
   const mv=byTime().filter(e=>n(e.morale)).reverse().slice(0,5);$('moved').innerHTML=mv.length?'<h3>What moved it lately</h3>'+mv.map(e=>`<div class="log"><span class="soft">Week ${n(e.day)}</span><div><b>${esc(gname(e.by))}</b>: ${esc(e.why)}</div><b>${e.morale>0?'+':'−'}${Math.abs(n(e.morale))}</b></div>`).join(''):'';
-  drawWeek();drawEvents();
+  drawWeek();drawEvents();drawX();
   $('tree').innerHTML='<svg aria-hidden="true"></svg>'+TIERS.map(t=>`<div><h3 class="tier">Tier ${t}</h3>${S.techs.filter(x=>n(x.tier)===t).sort((a,b)=>n(a.at)-n(b.at)).map(x=>{
     const d=done(x),miss=wants(x).filter(w=>!done(w)),cost=Object.entries(x.cost||{}).filter(([,v])=>n(v)>0);
     return`<article class="card tech ${d?'done':miss.length?'shut':''}" data-tech="${esc(x.id)}"><h3>${esc(x.name)}</h3><p>${esc(x.effect)}</p>${gearText(x)}<p class="soft">${d?'<b>Unlocked</b>':'Costs '+(cost.map(([r,v])=>fmt(n(v))+' '+esc(by('resources',r)?.name||'removed supply')).join(', ')||'nothing')}</p>${miss.length?`<p class="lead">Needs ${miss.map(w=>esc(w.name)).join(' and ')}</p>`:''}<div class="row">${d?btn('relock',x.id,'Lock again'):miss.length?'':btn('study',x.id,'Unlock','go')}${btn('tech',x.id,'Edit')}</div></article>`}).join('')}</div>`).join('');
@@ -421,6 +440,7 @@ const gives=x=>{const j=by('jobs',x.upJob),r=k=>by('resources',k)?.name||'supply
   n(x.heal)?`Treats ${f(x.heal)} hurt ${n(x.heal)===1?'crew':'crews'} a week without Medicine`:'',
   x.cutRes&&n(x.cut)?`Weekly ${r(x.cutRes)} use falls by ${f(x.cut)}`:'',
   x.makeRes&&n(x.make)?`Brings in ${f(x.make)} ${r(x.makeRes)} every week`:'',
+  x.useRes&&n(x.use)?`Uses ${f(x.use)} ${r(x.useRes)} every week`:'',
   j&&['upAdd','upBonus','upMax','upStrain'].some(k=>n(x[k]))?`${j.name}: `+[n(x.upAdd)?`+${f(x.upAdd)} ${r(j.res)} per crew`:'',n(x.upBonus)?`bonus +${f(x.upBonus)}`:'',n(x.upMax)?`room for ${f(x.upMax)} more ${n(x.upMax)===1?'crew':'crews'}`:'',n(x.upStrain)?`takes ${f(x.upStrain)} more ${n(x.upStrain)===1?'crew':'crews'} to wear out`:''].filter(Boolean).join(', '):'',
   x.easy?'One crew at rest is enough to raise morale':'',
   n(x.crew)?`+${cr(n(x.crew))} for good, once finished`:'',
@@ -429,9 +449,9 @@ const gearText=x=>gives(x).map(t=>`<p class="soft"><b>${esc(t)}</b></p>`).join('
 const gearSum=k=>owned().reduce((a,x)=>a+n(x[k]),0),jobUp=(j,k)=>owned().filter(x=>x.upJob===j.id).reduce((a,x)=>a+n(x[k]),0);
 const jBonus=j=>n(j.bonus)+jobUp(j,'upBonus'),jMax=j=>n(j.max)?n(j.max)+jobUp(j,'upMax'):0,jStrain=j=>n(j.strain)?n(j.strain)+jobUp(j,'upStrain'):0;
 const income=r=>owned().filter(x=>x.makeRes===r).reduce((a,x)=>a+n(x.make),0),restNeed=()=>owned().some(x=>x.easy)?1:2;
-const gearFields=x=>{const res=[['','Nothing'],...resources().map(r=>[r.id,r.name])],num=(k,l,h)=>({k,l,h,t:'num',v:x[k]||''});return[{t:'open',l:'What it does in the camp game',on:true},num('guard','Night attacks it stops each week'),num('calm','Fewer night dice'),num('shelter','Crews in trouble it keeps safe each week'),num('heal','Hurt crews treated without Medicine each week'),{k:'cutRes',l:'Lowers weekly use of',t:'sel',v:x.cutRes||'',o:res},num('cut','By how much a week'),{k:'makeRes',l:'Brings in every week',t:'sel',v:x.makeRes||'',o:res},num('make','How much a week'),{k:'upJob',l:'Improves a job',t:'sel',v:x.upJob||'',o:[['','None'],...jobs().filter(j=>j.kind==='work').map(j=>[j.id,j.name])]},num('upAdd','Extra haul per crew'),num('upBonus','Extra bonus on a good roll'),num('upMax','Room for more crews','only for jobs with a limit'),num('upStrain','Extra crews before it wears out'),{k:'easy',l:'One crew at rest is enough to raise morale',t:'chk',v:x.easy},num('crew','Workforce gained once it is finished','crews'),{k:'morale',l:'Morale once it is finished',h:'negative to lower it',t:'signed',v:x.morale||''},{t:'close'}]};
-const gearRead=v=>{const w=k=>Math.max(0,Math.floor(n(v[k]))),m=k=>Math.max(0,n(v[k]));if(m('cut')&&!v.cutRes)throw Error('Choose which supply it saves.');if(m('make')&&!v.makeRes)throw Error('Choose which supply it brings in.');if(!v.upJob&&['upAdd','upBonus','upMax','upStrain'].some(m))throw Error('Choose which job it improves.');
-  return{guard:w('guard'),calm:w('calm'),shelter:w('shelter'),heal:w('heal'),cutRes:v.cutRes,cut:m('cut'),makeRes:v.makeRes,make:m('make'),upJob:v.upJob,upAdd:m('upAdd'),upBonus:m('upBonus'),upMax:w('upMax'),upStrain:w('upStrain'),easy:!!v.easy,crew:w('crew'),morale:Math.round(n(v.morale))}};
+const gearFields=x=>{const res=[['','Nothing'],...resources().map(r=>[r.id,r.name])],num=(k,l,h)=>({k,l,h,t:'num',v:x[k]||''});return[{t:'open',l:'What it does in the camp game',on:true},num('guard','Night attacks it stops each week'),num('calm','Fewer night dice'),num('shelter','Crews in trouble it keeps safe each week'),num('heal','Hurt crews treated without Medicine each week'),{k:'cutRes',l:'Lowers weekly use of',t:'sel',v:x.cutRes||'',o:res},num('cut','By how much a week'),{k:'makeRes',l:'Brings in every week',t:'sel',v:x.makeRes||'',o:res},num('make','How much a week'),{k:'useRes',l:'Uses up every week',t:'sel',v:x.useRes||'',o:res},num('use','How much a week'),{k:'upJob',l:'Improves a job',t:'sel',v:x.upJob||'',o:[['','None'],...jobs().filter(j=>j.kind==='work').map(j=>[j.id,j.name])]},num('upAdd','Extra haul per crew'),num('upBonus','Extra bonus on a good roll'),num('upMax','Room for more crews','only for jobs with a limit'),num('upStrain','Extra crews before it wears out'),{k:'easy',l:'One crew at rest is enough to raise morale',t:'chk',v:x.easy},num('crew','Workforce gained once it is finished','crews'),{k:'morale',l:'Morale once it is finished',h:'negative to lower it',t:'signed',v:x.morale||''},{t:'close'}]};
+const gearRead=v=>{const w=k=>Math.max(0,Math.floor(n(v[k]))),m=k=>Math.max(0,n(v[k]));if(m('cut')&&!v.cutRes)throw Error('Choose which supply it saves.');if(m('use')&&!v.useRes)throw Error('Choose which supply it uses up.');if(m('make')&&!v.makeRes)throw Error('Choose which supply it brings in.');if(!v.upJob&&['upAdd','upBonus','upMax','upStrain'].some(m))throw Error('Choose which job it improves.');
+  return{guard:w('guard'),calm:w('calm'),shelter:w('shelter'),heal:w('heal'),cutRes:v.cutRes,cut:m('cut'),makeRes:v.makeRes,make:m('make'),useRes:v.useRes,use:m('use'),upJob:v.upJob,upAdd:m('upAdd'),upBonus:m('upBonus'),upMax:w('upMax'),upStrain:w('upStrain'),easy:!!v.easy,crew:w('crew'),morale:Math.round(n(v.morale))}};
 // Workforce and morale come once, with the ledger entry that finishes the work
 const once=x=>({...(n(x.crew)?{crew:n(x.crew),folk:x.name}:{}),...(n(x.morale)?{morale:n(x.morale)}:{})});
 const shut=j=>evs().some(e=>e.jobs?.[j.id]?.closed);
@@ -453,6 +473,16 @@ const evFields=(e,table)=>[{k:'name',l:'Name',v:e.name},{k:'text',l:'What happen
 const effRead=(v,p='')=>{if((v[p+'closed']||n(v[p+'add']))&&!v[p+'job'])throw Error('Choose which job it affects.');const c={};S.resources.forEach(r=>{const x=n(v[p+'r_'+r.id]);if(x)c[r.id]=x});return{morale:Math.round(n(v[p+'morale'])),changes:c,ticks:v[p+'clock']?{[v[p+'clock']]:Math.round(n(v[p+'ticks']))}:{},crew:Math.round(n(v[p+'crew'])),crews:Math.round(n(v[p+'crews'])),night:Math.round(n(v[p+'night'])),jobs:v[p+'job']?{[v[p+'job']]:v[p+'closed']?{closed:true}:{add:n(v[p+'add'])}}:{}}};
 const evRead=v=>{need(v.name,'A name');if(!!v.a_label!==!!v.b_label)throw Error('A choice needs both options, or neither.');return{name:v.name,text:v.text,...effRead(v),...(v.a_label?{options:['a_','b_'].map(p=>({label:v[p+'label'],...effRead(v,p)}))}:{})}};
 const evLong=e=>[evText(e),e.options?.length?'Choice: '+e.options.map(o=>o.label+(evText(o)?' ('+evText(o)+')':'')).join(' or '):''].filter(Boolean).join('. ');
+// Magic items for the groups, one row for each character level
+const FAMS={weapon:'Weapons and shields',armor:'Armor',focus:'Spellcasting',stats:'Ability scores',protect:'Protection',explore:'Exploration',heal:'Healing and supplies'},RAR={common:['Common','#a79dbf'],uncommon:['Uncommon','#5fa06a'],rare:['Rare','#4f9fd6'],very:['Very rare','#b07ae0'],legendary:['Legendary','#e2934a']},LV=[2,3,4,5,6,7,8,9,10,11];
+const got=x=>S.ledger.some(e=>e.explorator===x.id),atLv=l=>S.explorators.filter(x=>n(x.level)===l);
+const opened=l=>S.explorators.every(x=>n(x.level)>=l||got(x)),xOpen=()=>LV.find(l=>atLv(l).some(x=>!got(x)));
+function drawX(){
+  const fam=Object.keys(FAMS),lvs=LV.filter(l=>atLv(l).length),last=Object.fromEntries(fam.map(f=>[f,Math.max(0,...S.explorators.filter(x=>x.family===f).map(x=>n(x.level)))])),first=Object.fromEntries(fam.map(f=>[f,Math.min(99,...S.explorators.filter(x=>x.family===f).map(x=>n(x.level)))]));
+  const card=(x,op)=>{const g=got(x),q=RAR[x.rarity]||RAR.common;return`<article class="card ${g?'got':''}"><p class="soft fam">${esc(FAMS[x.family]||'')}</p><h3>${esc(x.name)}</h3><p class="rar" style="--c:${q[1]}"><i></i>${q[0]}${x.attune?', attunement':''}</p><p>${esc(x.effect)}</p>${x.text?`<p class="soft">${esc(x.text)}</p>`:''}${g?'<p><b>Unlocked</b></p>':''}<div class="row">${g?btn('xlock',x.id,'Lock again'):op?btn('xget',x.id,'Unlock','go'):''}${btn('xitem',x.id,'Edit')}</div></article>`};
+  $('xtree').innerHTML=lvs.length?`<div class="xrow xhead" aria-hidden="true"><div></div>${fam.map(f=>`<div><b>${FAMS[f]}</b></div>`).join('')}</div>`+lvs.map(l=>{const op=opened(l),all=atLv(l),k=all.filter(got).length;
+    return`<div class="xrow ${k===all.length?'cleared':op?'open':'shut'}"><div class="xlv"><div><span class="soft" style="font-size:16px">Level</span> ${l}<small>${k===all.length?'Complete':op?k+' of '+all.length:'Locked'}</small></div></div>${fam.map(f=>{const c=all.filter(x=>x.family===f);return c.length?`<div style="gap:10px">${c.map(x=>card(x,op)).join('')}</div>`:`<div class="gap ${l>last[f]||l<first[f]?'end':''}"></div>`}).join('')}</div>`}).join(''):empty('No items yet.');
+}
 // Older weeks only kept an event's name
 const isEvent=(x,e)=>x.id?x.id===e.id:x.name===e.name;
 const plays=e=>byTime().filter(w=>w.work&&(w.events||[]).some(x=>isEvent(x,e)));
@@ -537,6 +567,9 @@ const D={
  clock:i=>{const c=by('clocks',i)||{};return{t:i?'Edit threat':'Add a threat',h:'Everyone who can open this page sees the name and the outcome.',f:[{k:'name',l:'What is coming',v:c.name},{k:'effect',l:'What happens when it fills',t:'area',v:c.effect},{k:'size',l:'Segments',t:'sel',v:String(c.size||6),o:['4','6','8','10','12'].map(x=>[x,x])},{k:'every',l:'Weeks per step',h:'0 if only events and players move it',t:'num',v:c.every??1}],del:i&&'clocks',go:v=>{need(v.name,'A name');const size=n(v.size),every=Math.floor(Math.max(0,n(v.every))),o={name:v.name,effect:v.effect,size,every};if(!i||every!==n(c.every)){o.base=i?raw(c)-pushed(c):0;o.start=today()}return save('clocks',i,o)}}},
  tick:i=>{const c=by('clocks',i);return c&&{t:'Move '+c.name,h:`Now at ${filled(c)} of ${n(c.size)}.`,f:[{k:'dir',l:'Direction',t:'sel',v:'1',o:[['1','Closer to happening'],['-1','Pushed back']]},{k:'by',l:'Steps',t:'num',v:1},{k:'why',l:'Why'}],ok:'Move',go:v=>{const s=Math.floor(n(v.by));if(s<1)throw Error('Enter at least one step.');const to=clamp(filled(c)+s*n(v.dir),0,n(c.size));if(to===filled(c))throw Error('The clock cannot move further that way.');return entry({ticks:{[i]:to-raw(c)},changes:{},why:v.why||(v.dir==='1'?'The threat grew':'The threat was pushed back')})}}},
  event:i=>{const e=by('events',i)||{};return{t:i?'Edit event':'Add an event',f:evFields(e,true),del:i&&'events',go:v=>db.doc('events/'+(i||id())).set({...evRead(v),when:v.when,sample:false,...(e.off?{off:true}:{}),...(e.back?{back:e.back}:{})})}},
+ xget:i=>{const x=by('explorators',i);return x&&{t:`Unlock ${x.name}?`,h:x.effect+'\n\nEvery group can take one on its outings. It has no price yet.',f:[],ok:'Unlock',go:()=>{if(got(x))throw Error('This is already unlocked.');if(!opened(n(x.level)))throw Error('Every item on the levels above must be unlocked first.');return db.doc('ledger/xpl-'+i).set({at:Date.now(),day:today(),by:me,explorator:i,changes:{},why:'Explorators: '+x.name+' unlocked'})}}},
+ xlock:i=>{const x=by('explorators',i),e=S.ledger.find(q=>q.explorator===i);if(!x||!e)return;const late=S.explorators.filter(q=>n(q.level)>n(x.level)&&got(q));if(late.length)return{t:'Later levels depend on it',h:'Lock these first: '+late.map(q=>q.name).join(', ')+'.',f:[],ok:'Close',only:true,go:async()=>{}};return{t:`Lock ${x.name} again?`,h:'The groups can no longer take it out.',f:[],ok:'Lock again',go:()=>db.doc('ledger/'+e.id).delete()}},
+ xitem:i=>{const x=by('explorators',i)||{};return{t:i?'Edit item':'Add an item',f:[{k:'name',l:'Name',v:x.name},{k:'level',l:'Character level',t:'sel',v:String(x.level||2),o:LV.map(l=>[String(l),String(l)])},{k:'family',l:'Family',t:'sel',v:x.family||'weapon',o:Object.entries(FAMS)},{k:'rarity',l:'Rarity',t:'sel',v:x.rarity||'common',o:Object.entries(RAR).map(([k,v])=>[k,v[0]])},{k:'attune',l:'Needs attunement',t:'chk',v:x.attune},{k:'effect',l:'What it does',t:'area',v:x.effect},{k:'text',l:'What people say about it',t:'area',v:x.text}],del:i&&!got(x)&&'explorators',go:v=>{need(v.name,'A name');if(i&&got(x)&&n(v.level)!==n(x.level))throw Error('Lock it before moving it to another level.');return db.doc('explorators/'+(i||id())).set({name:v.name,level:n(v.level),family:v.family,rarity:v.rarity,attune:!!v.attune,effect:v.effect,text:v.text,book:x.book||''})}}},
  copyevent:i=>{const e=by('events',i);return e&&{t:'Copy '+e.name,h:'Saves a second event. The original stays as it is.',f:evFields({...e,name:e.name+' (copy)'},true),ok:'Save the copy',go:v=>db.doc('events/'+id()).set({...evRead(v),when:v.when,sample:false})}},
  useevent:i=>{const e=by('events',i);return e&&{t:'Use '+e.name+' this week?',h:e.text+'\n\n'+(evLong(e)||'No automatic effect')+'\n\nPlayers will see it straight away. It takes effect when the week is rolled.',f:[],ok:'Add to this week',go:()=>addEvent(e)}},
  cutevent:i=>{const e=by('events',i);return e&&{t:'Delete '+e.name+'?',h:'It leaves your event table for good. Weeks it was already played in keep it. To stop it being drawn without losing it, keep it out of the draw instead.',f:[],ok:'Delete event',go:()=>db.doc('events/'+i).delete()}},
