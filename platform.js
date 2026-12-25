@@ -75,7 +75,12 @@
     const { data, error } = await sb.rpc("is_dm");
     return !error && data === true;
   })().catch(() => false);
-  window.claude = { use: async n => n === "db" ? db : n === "user" ? { canEdit: () => isDM } : null };
+  window.claude = { use: async n => n === "db" ? db : n === "user" ? { canEdit: () => isDM } : null,
+    sendReport: async v => {
+      const { error } = await sb.rpc("submit_report", { p_code: v.code, p_title: v.title, p_body: v.body, p_author: v.author || "", p_lead: !!v.lead });
+      if (error) throw Error(({ bad_code: "That code is not right. Check it with your DM.", empty: "Fill in the headline and what happened.", too_long: "That report is too long. Split it into two.", too_many: "Your group has sent a lot of reports just now. Try again in ten minutes." })[error.message] || "Not sent. Your text is saved on this device, so try again in a moment.");
+      await fetchAll().catch(() => {});
+    } };
 
   addEventListener("DOMContentLoaded", async () => {
     const foot = document.createElement("footer");

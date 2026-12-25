@@ -1,6 +1,6 @@
 # The Landfall Expedition
 
-Shared headquarters for a multi-group D&D campaign. Players read; the DM logs in to edit.
+Shared headquarters for a multi-group D&D campaign. Players read, and can send reports with their group's code; the DM logs in to edit.
 
 - `index.html`: the whole site, one page per mechanic
 - `platform.js`: connection to Supabase and the DM login

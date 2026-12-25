@@ -28,3 +28,27 @@ create policy "dm edits" on public.records for update to authenticated using ((s
 create policy "dm deletes" on public.records for delete to authenticated using ((select public.is_dm()));
 
 alter publication supabase_realtime add table public.records;
+
+-- Lets players file a report with their group's code. Codes live in records under 'codes',
+-- which the read policy above keeps to the DM.
+create or replace function public.submit_report(p_code text, p_title text, p_body text, p_author text default '', p_lead boolean default false)
+returns void language plpgsql security definer set search_path = '' as $$
+declare v_group text; v_day numeric; v_code text := regexp_replace(upper(coalesce(p_code, '')), '[^A-Z0-9]', '', 'g');
+begin
+  if length(v_code) < 8 then raise exception 'bad_code'; end if;
+  select c.id into v_group from public.records c
+    join public.records g on g.collection = 'groups' and g.id = c.id
+    where c.collection = 'codes' and regexp_replace(upper(c.data->>'code'), '[^A-Z0-9]', '', 'g') = v_code limit 1;
+  if v_group is null then raise exception 'bad_code'; end if;
+  if length(trim(coalesce(p_title, ''))) = 0 or length(trim(coalesce(p_body, ''))) = 0 then raise exception 'empty'; end if;
+  if length(p_title) > 300 or length(p_body) > 20000 or length(coalesce(p_author, '')) > 300 then raise exception 'too_long'; end if;
+  perform pg_advisory_xact_lock(hashtext('report:' || v_group));
+  if (select count(*) from public.records where collection = 'reports' and data->>'via' = 'code' and data->>'by' = v_group
+      and (data->>'at')::numeric > extract(epoch from now()) * 1000 - 600000) >= 10 then raise exception 'too_many'; end if;
+  select 1 + coalesce(sum((data->>'days')::numeric), 0) into v_day from public.records where collection = 'ledger';
+  insert into public.records (collection, id, data) values ('reports', gen_random_uuid()::text, jsonb_build_object(
+    'at', floor(extract(epoch from now()) * 1000), 'day', v_day, 'by', v_group, 'via', 'code',
+    'title', trim(p_title), 'body', trim(p_body), 'author', trim(coalesce(p_author, '')), 'lead', coalesce(p_lead, false)));
+end $$;
+revoke all on function public.submit_report(text, text, text, text, boolean) from public;
+grant execute on function public.submit_report(text, text, text, text, boolean) to anon, authenticated;
