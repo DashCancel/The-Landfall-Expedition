@@ -238,7 +238,7 @@ const color=g=>COLORS[g?.color]||COLORS.White;
 const btn=(k,id,t,c='')=>`<button class="edit ${c}" data-open="${k}" data-id="${esc(id)}">${t}</button>`;
 const empty=t=>`<p class="soft" style="padding-block:14px">${t}</p>`;
 
-function intro(){if(ready.has('all'))say(admin&&Object.values(S).flat().some(d=>d.sample)?'Some of this is sample content to show how it works. Edit any of it, or clear it all from Settings.':'')}
+function intro(){if(ready.has('all'))say('')}
 function asDM(on){admin=on;document.body.classList.toggle('dm',on);draw();route();intro()}
 function route(){
   let p=location.hash.slice(1);const ps=[...document.querySelectorAll('.page')];
