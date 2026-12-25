@@ -47,7 +47,7 @@ nav{width:100%;border-bottom:1px solid var(--line)}
   <div class="head"><h1 id="name">The Landfall Expedition</h1><div id="day">Week 1</div></div>
   <p id="pitch" class="soft" style="max-width:65ch;margin-top:6px">Several groups, one camp, one map.</p>
   <div class="head" style="margin-top:8px">
-    <nav aria-label="Pages"><a href="#home">Base camp</a><a href="#week">This week</a><a href="#dial">Pale Dial</a><a href="#map">Map</a><a href="#threats">Threats</a><a href="#morale">Morale</a><a href="#groups">Groups</a><a href="#npcs">NPCs</a><a href="#projects">Projects</a><a href="#upgrades">Upgrades</a><a href="#explorators">Explorators</a><a href="#reports">Reports</a><a href="#ledger">Ledger</a><a href="#events" class="dmonly">Events</a><a href="#dm" class="dmonly">DM notes</a></nav>
+    <nav aria-label="Pages"><a href="#home">Base camp</a><a href="#week">This week</a><a href="#dial">Pale Dial</a><a href="#map">Map</a><a href="#threats">Threats</a><a href="#morale">Morale</a><a href="#groups">Groups</a><a href="#npcs">NPCs</a><a href="#projects">Projects</a><a href="#upgrades">Upgrades</a><a href="#expeditioners">Expeditioners</a><a href="#reports">Reports</a><a href="#ledger">Ledger</a><a href="#events" class="dmonly">Events</a><a href="#dm" class="dmonly">DM notes</a></nav>
     <div class="row edit"><label for="me" class="soft">Acting as</label><select id="me"></select><button data-open="take">Take supplies</button><button data-open="bring">Bring back</button><button data-open="store">Add a supply</button><button data-open="camp">Settings</button><button id="peek">View as a player</button></div>
   </div>
 </header>
@@ -101,7 +101,7 @@ body.dm .job{grid-template-columns:minmax(0,1.5fr) minmax(150px,.8fr) 290px}
    <li>Two or more crews at rest raise morale by 1, unless an upgrade makes one enough. Each supply that runs short lowers it by 1, and so does a week when any crew is lost.</li>
    <li>At morale 3 or less, two crews refuse to work. At 8 or more, volunteers add one extra crew.</li>
    <li><b>Running costs:</b> some projects and upgrades use up a supply every week. If it runs short, morale falls by 1, as with Food.</li>
-   <li><b>Pale remains:</b> each outing brings back 1d6. The camp cannot produce or use them. They pay for items on the Explorators page.</li>
+   <li><b>Pale remains:</b> each outing brings back 1d6. The camp cannot produce or use them. They pay for items on the Expeditioners page.</li>
    <li>More hands mean more mouths: the camp eats more as the workforce grows, and less as it shrinks.</li></ul></details>
 </div></section>
 
@@ -191,8 +191,8 @@ details{border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:700;
 @media(min-width:1272px){#xtree{width:min(1720px,100vw - 48px);margin-left:50%;transform:translateX(-50%)}}
 @media(max-width:1180px){.xhead,.xrow .gap{display:none!important}.xrow{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px;margin-top:26px}.xrow>div{padding:0}.xrow>.xlv{grid-column:1/-1;text-align:left;justify-content:start}.xrow>div:not(.xlv,.gap){display:contents}#xtree .fam{display:block}}
 </style>
-<section id="explorators" class="page band" hidden><div class="wrap">
-  <div class="head"><h2>Explorators</h2><button class="edit" data-open="xitem">Add an item</button></div>
+<section id="expeditioners" class="page band" hidden><div class="wrap">
+  <div class="head"><h2>Expeditioners</h2><button class="edit" data-open="xitem">Add an item</button></div>
   <p class="soft" style="max-width:72ch">What the camp can put in the hands of those who go out. Every character can have one copy of each unlocked item. Items that need attunement are limited by the character's level. Anything used up is replaced after the outing.</p>
   <p class="soft" style="max-width:72ch;margin-top:8px">Items are paid for with Pale remains, which are only found on outings: 1d6 each time. Nobody agrees on what they are. They do not rot, and whoever makes use of them grows stronger. Once enough have been spent, every character gains a level and the next row opens. The group that just came back chooses.</p>
   <div id="xnow"></div>
@@ -309,7 +309,7 @@ const empty=t=>`<p class="soft" style="padding-block:14px">${t}</p>`;
 function intro(){if(ready.has('all'))say('')}
 function asDM(on){admin=on;document.body.classList.toggle('dm',on);draw();route();intro()}
 function route(){
-  let p=location.hash.slice(1);const ps=[...document.querySelectorAll('.page')];
+  let p=location.hash.slice(1);if(p==='explorators')p='expeditioners';const ps=[...document.querySelectorAll('.page')];
   if(!ps.some(x=>x.id===p)||(!admin&&$(p).classList.contains('dmonly')))p='home';
   ps.forEach(x=>x.hidden=x.id!==p);$('pitch').hidden=p!=='home';
   document.querySelectorAll('nav a').forEach(a=>{const on=a.hash==='#'+p;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(on)a.parentNode.scrollLeft=a.offsetLeft-a.parentNode.offsetLeft-60});
@@ -328,7 +328,7 @@ function overview(){
    c('npcs','NPCs',S.npcs.length,npcs()[0]?'Latest news: '+npcs()[0].name:'Nobody met yet')+
    c('projects','Camp projects',(S.projects.length-open.length)+' of '+S.projects.length,'finished. '+(open.some(begun)?'Under way: '+few(open.filter(begun)):open.length?'None under way':''))+
    c('upgrades','Camp upgrades',S.techs.filter(done).length+' of '+S.techs.length,can.length?'unlocked. Affordable now: '+few(can):'unlocked')+
-   c('explorators','Explorators','Level '+xLevel(),remains()+' Pale remains in store. '+lvText())+
+   c('expeditioners','Expeditioners','Level '+xLevel(),remains()+' Pale remains in store. '+lvText())+
    c('reports','Field reports',S.reports.length,rep?'Latest: '+rep.title:'No reports yet');
 }
 addEventListener('hashchange',route);
