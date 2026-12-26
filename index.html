@@ -164,7 +164,7 @@ nav>div>span{display:block;font-size:14px;color:var(--soft)}nav>div>div{display:
 .card .row{margin-top:auto;padding-top:6px}
 .flag{display:inline-block;width:18px;height:14px;clip-path:polygon(0 0,100% 50%,0 100%);margin-right:8px}
 .alt{background:var(--deep)}
-.does2{list-style:none;padding:0;margin:0 0 2px;display:grid;gap:4px;font-weight:700;color:#f2c879}.tech.done .does2{color:#8a3a12}.tale{font-size:.92em}.costs{margin-top:auto;padding-top:8px;display:grid;gap:4px}.costs .need{padding-top:4px;border-top:1px solid var(--line)}
+.does2{list-style:none;padding:0;margin:0 0 2px;display:grid;gap:4px;font-weight:700;color:#f2c879}.does2 .loss{color:#ff5c5c}.tech.done .does2{color:#7d5200}.tech.done .loss{color:#b01522}.tale{font-size:.92em}.costs{margin-top:auto;padding-top:8px;display:grid;gap:4px}.costs .need{padding-top:4px;border-top:1px solid var(--line)}
 .need{display:grid;grid-template-columns:1fr auto;gap:0 10px}.need .bar{grid-column:1/-1;background:var(--bg)}
 </style>
 <style>
@@ -456,7 +456,7 @@ function draw(){
   drawWeek();drawEvents();drawX();drawNpcs();
   $('tree').innerHTML='<svg aria-hidden="true"></svg>'+TIERS.map(t=>`<div><h3 class="tier">Tier ${t}</h3>${S.techs.filter(x=>n(x.tier)===t).sort((a,b)=>n(a.at)-n(b.at)).map(x=>{
     const d=done(x),miss=wants(x).filter(w=>!done(w)),cost=Object.entries(x.cost||{}).filter(([,v])=>n(v)>0);
-    return`<article class="card tech ${d?'done':miss.length?'shut':''}" data-tech="${esc(x.id)}"><h3>${esc(x.name)}</h3>${gearText(x)}<p class="soft tale">${esc(x.effect)}</p><p>${d?'<b>Unlocked</b>':'<b>Costs</b> '+(cost.map(([r,v])=>fmt(n(v))+' '+esc(by('resources',r)?.name||'removed supply')).join(', ')||'nothing')}</p>${miss.length?`<p class="lead">Needs ${miss.map(w=>esc(w.name)).join(' and ')}</p>`:''}<div class="row">${d?btn('relock',x.id,'Lock again'):miss.length?'':btn('study',x.id,'Unlock','go')}${btn('tech',x.id,'Edit')}</div></article>`}).join('')}</div>`).join('');
+    return`<article class="card tech ${d?'done':miss.length?'shut':''}" data-tech="${esc(x.id)}"><h3>${esc(x.name)}</h3>${gearText(x)}<p class="soft tale">${esc(x.effect)}</p><p>${d?'<b>Unlocked</b>':'<b>Costs</b> '+(cost.map(([r,v])=>fmt(n(v))+' '+esc(by('resources',r)?.name||'removed supply')).join(', ')||'nothing')}</p>${miss.length?`<p><b>Needs</b> ${miss.map(w=>esc(w.name)).join(' and ')}</p>`:''}<div class="row">${d?btn('relock',x.id,'Lock again'):miss.length?'':btn('study',x.id,'Unlock','go')}${btn('tech',x.id,'Edit')}</div></article>`}).join('')}</div>`).join('');
   wires();
   const rs=S.reports.filter(r=>!leads||r.lead).sort((a,b)=>n(b.day)-n(a.day)||n(b.at)-n(a.at));
   $('reportList').innerHTML=rs.map(r=>`<article class="rep"><div class="soft">Week ${n(r.day)}<br>${esc(gname(r.by))}${r.author?'<br>'+esc(r.author):''}</div><div><h3>${esc(r.title)}</h3>${r.lead?'<p class="lead">Open lead</p>':''}<p style="margin-top:6px">${esc(r.body)}</p>${btn('report',r.id,'Edit','txt')}</div></article>`).join('')||empty(leads?'No open leads.':'No reports yet.');
@@ -560,7 +560,7 @@ const gives=x=>{const j=by('jobs',x.upJob),r=k=>by('resources',k)?.name||'supply
   x.easy?'One crew at rest is enough to raise morale':'',
   n(x.crew)?`+${cr(n(x.crew))} for good`:'',
   n(x.morale)?`${x.morale>0?'+':'−'}${Math.abs(n(x.morale))} morale`:''].filter(Boolean)};
-const gearText=x=>{const l=gives(x);return l.length?`<ul class="does2">${l.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''};
+const gearText=x=>{const l=gives(x);return l.length?`<ul class="does2">${l.map(t=>`<li${/^(Uses |−)/.test(t)?' class="loss"':''}>${esc(t)}</li>`).join('')}</ul>`:''};
 const gearSum=k=>owned().reduce((a,x)=>a+n(x[k]),0),jobUp=(j,k)=>owned().filter(x=>x.upJob===j.id).reduce((a,x)=>a+n(x[k]),0);
 const jBonus=j=>n(j.bonus)+jobUp(j,'upBonus'),jMax=j=>n(j.max)?n(j.max)+jobUp(j,'upMax'):0,jStrain=j=>n(j.strain)?n(j.strain)+jobUp(j,'upStrain'):0;
 const income=r=>owned().filter(x=>x.makeRes===r).reduce((a,x)=>a+n(x.make),0),restNeed=()=>owned().some(x=>x.easy)?1:2;
