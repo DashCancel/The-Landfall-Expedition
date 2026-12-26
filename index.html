@@ -493,7 +493,7 @@ function draw(){
   $('clocks').innerHTML=S.clocks.map(c=>{
     const z=n(c.size)||6,f=filled(c),full=f>=z,lv=full?12:f<=0?0:clamp(Math.round(f/z*12),1,11);
     
-    return`<article class="card ${full?'full':''}"><img class="tpic" src="threats/${SCENES[c.pic]?c.pic:'sky'}-${lv}.webp" alt="" width="720" height="352"><div class="tm" role="img" aria-label="${f} of ${z} steps">${Array.from({length:z},(_,q)=>`<i class="${q<f?'on':''}"></i>`).join('')}</div><h3>${esc(c.name)}</h3><p>${esc(c.effect)}</p>${full?'<p class="lead">It has happened</p>':''}<div class="row">${btn('tick',c.id,'Move clock')}${btn('clock',c.id,'Edit')}</div></article>`}).join('')||empty('No known threats. Enjoy it.');
+    return`<article class="card ${full?'full':''}"><img class="tpic" src="threats/${SCENES[c.pic]?c.pic:'sky'}-${lv}.webp" alt="" width="720" height="352"><div class="tm" role="img" aria-label="${f} of ${z} steps">${Array.from({length:z},(_,q)=>`<i class="${q<f?'on':''}"></i>`).join('')}</div><h3>${esc(c.name)}</h3><p>${esc(c.effect)}</p><div class="row">${btn('tick',c.id,'Move clock')}${btn('clock',c.id,'Edit')}</div></article>`}).join('')||empty('No known threats. Enjoy it.');
   drawWeek();drawEvents();drawX();drawNpcs();
   $('tree').innerHTML='<svg aria-hidden="true"></svg>'+TIERS.map(t=>`<div><h3 class="tier">Tier ${t}</h3>${S.techs.filter(x=>n(x.tier)===t).sort((a,b)=>n(a.at)-n(b.at)).map(x=>{
     const d=done(x),miss=wants(x).filter(w=>!done(w)),cost=Object.entries(x.cost||{}).filter(([,v])=>n(v)>0);
@@ -745,7 +745,7 @@ const D={
     lines.push(...hurtLines({work:w.work,safe:w.safe,hits:w.hits,through:w.through,healed,dose:dose(),tended,shelter:w.shelter,hurt:hurt-healed-tended,dead:Math.max(0,Math.floor(n(v.dead)))}));
     const dead=Math.min(inCamp(),Math.max(0,Math.floor(n(v.dead)))),crew=Math.max(-inCamp(),Math.round(n(v.crew))-dead);if(dead){dm--;lines.push(`${cr(dead)} lost. Morale falls by 1.`)}
     const ticks={};ev.forEach(e=>Object.entries(e.ticks||{}).forEach(([k,x])=>{if(by('clocks',k)&&n(x))ticks[k]=n(ticks[k])+n(x)}));
-    S.clocks.forEach(k=>{const z=n(k.size)||6,a=filled(k),b=clamp(raw(k,from+1)+n(ticks[k.id]),0,z);if(b!==a)lines.push(b>=z?`${k.name}: the clock is full. It has happened.`:`${k.name} moved to ${b} of ${z}.`)});
+    S.clocks.forEach(k=>{const z=n(k.size)||6,a=filled(k),b=clamp(raw(k,from+1)+n(ticks[k.id]),0,z);if(b!==a)lines.push(b>=z?`${k.name}: the clock is full.`:`${k.name} moved to ${b} of ${z}.`)});
     Object.keys(ch).forEach(k=>{if(!ch[k])delete ch[k]});
     await entry({days:1,tired:true,...(rm?{remains:rm}:{}),by:v.by==='-'?'':v.by||'',changes:ch,morale:dm,crew,dead,folk:crew?[dead?cr(dead)+' lost during the week':'',...ev.filter(e=>n(e.crew)).map(e=>e.name)].filter(Boolean).join('. '):'',ticks,why:v.why||'Week '+from,work:w.work,made,used,hurt:hurt-healed-tended,healed,dose:dose(),tended,shelter:w.shelter,safe:w.safe,night:w.night,hits:w.hits,through:w.through,plan:plan.jobs,events:plan.events,sums:lines});
     if(baron())await db.doc('expedition/baron').update({hex:''});
