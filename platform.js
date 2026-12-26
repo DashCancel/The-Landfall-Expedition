@@ -99,6 +99,15 @@
         throw Error(({ locked: "The DM has just locked the plan, so that change was not saved.", gone: "The DM has removed that job." })[error.message] || "That change was not saved. Check your connection and try again.");
       }
       rows("expedition").set("week", data); touch("expedition", "week"); emit("expedition");
+    },
+    // Anyone may choose what the camp builds first, until the DM locks the plan
+    setFocus: async project => {
+      const { data, error } = await sb.rpc("set_focus", { p_project: project });
+      if (error) {
+        await fetchAll().catch(() => {});
+        throw Error(({ locked: "The DM has just locked the plan, so that change was not saved.", gone: "The DM has removed that project." })[error.message] || "That change was not saved. Check your connection and try again.");
+      }
+      rows("expedition").set("week", data); touch("expedition", "week"); emit("expedition");
     } };
 
   addEventListener("DOMContentLoaded", async () => {

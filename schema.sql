@@ -99,3 +99,19 @@ begin
 end $$;
 revoke all on function public.set_crew(text, integer, text) from public;
 grant execute on function public.set_crew(text, integer, text) to anon, authenticated;
+
+-- Anyone may choose which project the camp builds first, until the DM locks the plan
+create or replace function public.set_focus(p_project text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare v jsonb;
+begin
+  if p_project is null or not exists (select 1 from public.records where collection = 'projects' and id = p_project) then raise exception 'gone'; end if;
+  insert into public.records (collection, id, data) values ('expedition', 'week', '{"jobs":{},"events":[]}') on conflict (collection, id) do nothing;
+  select data into v from public.records where collection = 'expedition' and id = 'week' for update;
+  if v->>'locked' = 'true' then raise exception 'locked'; end if;
+  v := v || jsonb_build_object('focus', p_project);
+  update public.records set data = v, updated_at = now() where collection = 'expedition' and id = 'week';
+  return v;
+end $$;
+revoke all on function public.set_focus(text) from public;
+grant execute on function public.set_focus(text) to anon, authenticated;
