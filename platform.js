@@ -85,6 +85,15 @@
       const { error } = await sb.rpc("submit_npc", { p_code: v.code, p_text: v.text, p_npc: v.npc || "", p_name: v.name || "", p_who: v.who || "", p_place: v.place || "", p_mood: v.mood || "", p_author: v.author || "" });
       if (error) throw Error(({ bad_code: "That code is not right. Check it with your DM.", empty: "Fill in the name and what you know.", too_long: "That is too long. Send it in two parts.", exists: "Someone has already added an NPC with that name. Find them in the list and add what you know there.", gone: "The DM has removed this NPC.", too_many: "Your group has sent a lot just now. Try again in ten minutes." })[error.message] || "Not sent. Your text is saved on this device, so try again in a moment.");
       await fetchAll().catch(() => {});
+    },
+    // Anyone may move crews until the DM locks the plan. The database checks both
+    setCrew: async (job, n, s) => {
+      const { data, error } = await sb.rpc("set_crew", { p_job: job, p_n: n, p_s: s });
+      if (error) {
+        await fetchAll().catch(() => {});
+        throw Error(({ locked: "The DM has just locked the plan, so that change was not saved.", gone: "The DM has removed that job." })[error.message] || "That change was not saved. Check your connection and try again.");
+      }
+      rows("expedition").set("week", data); emit("expedition");
     } };
 
   addEventListener("DOMContentLoaded", async () => {

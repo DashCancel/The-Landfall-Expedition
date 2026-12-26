@@ -82,3 +82,20 @@ begin
 end $$;
 revoke all on function public.submit_npc(text, text, text, text, text, text, text, text) from public;
 grant execute on function public.submit_npc(text, text, text, text, text, text, text, text) to anon, authenticated;
+
+-- Lets anyone plan the week's crews, one job at a time, until the DM locks the plan.
+create or replace function public.set_crew(p_job text, p_n integer, p_s text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare v jsonb;
+begin
+  if p_n is null or p_n < 0 or p_n > 200 or coalesce(p_s, '') not in ('careful', 'steady', 'push') then raise exception 'bad'; end if;
+  if not exists (select 1 from public.records where collection = 'jobs' and id = p_job) then raise exception 'gone'; end if;
+  insert into public.records (collection, id, data) values ('expedition', 'week', '{"jobs":{},"events":[]}') on conflict (collection, id) do nothing;
+  select data into v from public.records where collection = 'expedition' and id = 'week' for update;
+  if v->>'locked' = 'true' then raise exception 'locked'; end if;
+  v := v || jsonb_build_object('jobs', coalesce(v->'jobs', '{}'::jsonb) || jsonb_build_object(p_job, jsonb_build_object('n', p_n, 's', p_s)));
+  update public.records set data = v, updated_at = now() where collection = 'expedition' and id = 'week';
+  return v;
+end $$;
+revoke all on function public.set_crew(text, integer, text) from public;
+grant execute on function public.set_crew(text, integer, text) to anon, authenticated;
