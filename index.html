@@ -47,18 +47,11 @@ nav{width:100%;border-bottom:1px solid var(--line)}
   <div class="head"><h1 id="name">The Landfall Expedition</h1><div id="day">Week 1</div></div>
   <p id="pitch" class="soft" style="max-width:65ch;margin-top:6px">Several groups, one camp, one map.</p>
   <div class="head" style="margin-top:8px">
-    <nav aria-label="Pages"><a href="#home">Base camp</a><a href="#week">This week</a><a href="#dial">Pale Dial</a><a href="#map">Map</a><a href="#threats">Threats</a><a href="#morale">Morale</a><a href="#groups">Groups</a><a href="#npcs">NPCs</a><a href="#projects">Projects</a><a href="#upgrades">Upgrades</a><a href="#expeditioners">Expeditioners</a><a href="#reports">Reports</a><a href="#ledger">Ledger</a><a href="#events" class="dmonly">Events</a><a href="#dm" class="dmonly">DM notes</a></nav>
+    <nav aria-label="Pages"><a href="#week">This week</a><a href="#dial">Pale Dial</a><a href="#map">Map</a><a href="#status">Status</a><a href="#npcs">NPCs</a><a href="#projects">Projects</a><a href="#upgrades">Upgrades</a><a href="#expeditioners">Expeditioners</a><a href="#reports">Reports</a><a href="#ledger">Ledger</a><a href="#events" class="dmonly">Events</a><a href="#dm" class="dmonly">DM notes</a></nav>
     <div class="row edit"><label for="me" class="soft">Acting as</label><select id="me"></select><button data-open="take">Take supplies</button><button data-open="bring">Bring back</button><button data-open="store">Add a supply</button><button data-open="camp">Settings</button><button id="peek">View as a player</button></div>
   </div>
 </header>
 <div class="wrap"><div id="peeking" class="row" hidden style="background:var(--hot);color:#25100b;padding:8px 16px;border-radius:4px;margin-bottom:14px;justify-content:space-between"><b>This is what players see.</b><button id="unpeek" style="border-color:#25100b">Back to DM view</button></div><div id="msg" role="status">Opening the expedition records…</div></div>
-
-<style>
-#home{padding-block:18px 48px}#home .grid{margin-top:0}
-#home a.card{color:inherit;text-decoration:none;border:1px solid transparent}#home a.card:hover{border-color:var(--ink)}
-#home a b{font:600 42px/1 Grenze,serif}#home a.card[href="#dial"]{background:var(--ink);color:#25152a}#home a.card[href="#dial"] .soft{color:#5c4463}#home .tl{display:flex;justify-content:space-between;gap:12px;white-space:nowrap}#home .tl span:first-child{overflow:hidden;text-overflow:ellipsis}#home .tl span:last-child{flex:none;font-weight:700}#home .warn b{color:var(--hot)}
-</style>
-<section id="home" class="page"><div class="wrap"><div id="overview" class="grid"></div></div></section>
 
 <style>
 #week .crew{display:inline-flex;gap:4px;flex-wrap:wrap}#week .crew i{width:12px;height:24px;border-radius:2px;background:var(--hot)}#week .crew i.no{background:var(--line)}
@@ -75,7 +68,7 @@ body.dm .job{grid-template-columns:minmax(0,1.5fr) minmax(150px,.8fr) 290px}
 .res>b{text-align:right}.res{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
 #week h3{margin-top:34px}#week .head h3{margin-top:0}
 </style>
-<section id="week" class="page band" hidden><div class="wrap">
+<section id="week" class="page band"><div class="wrap">
   <div class="head"><h2>This week at camp</h2><div class="row edit"><button data-open="draw">Draw an event</button><button data-open="pick">Choose an event</button><button data-open="own">Write an event</button></div></div>
   <p class="soft" style="max-width:68ch">One session is one week. Between sessions the camp works, eats and waits. Decide together where the workforce goes, then the week is rolled.</p>
   <div id="wEvents" class="grid"></div>
@@ -156,6 +149,7 @@ body.dm .job{grid-template-columns:minmax(0,1.5fr) minmax(150px,.8fr) 290px}
 .need{display:grid;grid-template-columns:1fr auto;gap:0 10px}.need .bar{grid-column:1/-1;background:var(--bg)}
 </style>
 <style>
+#status>.wrap+.wrap{margin-top:52px}
 .life{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 48px;align-items:start}.life details{grid-column:1/-1}
 .clock{display:flex;gap:14px;align-items:center}.clock svg{flex:none;width:84px;height:84px}.full{outline:2px solid var(--hot)}
 #mood{font:600 52px/1 Grenze,serif}.pips{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-block:8px}.pips i{height:14px;background:var(--panel)}.pips i.y{background:var(--ink)}.bad .pips i.y{background:var(--hot)}
@@ -167,11 +161,12 @@ details{border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:700;
 @media(max-width:900px){.life{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1240px){#tree{grid-template-columns:minmax(0,1fr);gap:28px}#tree>div{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}#tree .tier{grid-column:1/-1}#tree>svg{display:none}}
 </style>
-<section id="threats" class="page band" hidden><div class="wrap"><div class="head"><h2>Threat clocks</h2><button class="edit" data-open="clock">Add a threat</button></div><p class="soft">When a clock fills, it happens to everyone.</p><div id="clocks" class="grid"></div></div></section>
-<section id="morale" class="page band" hidden><div class="wrap life">
+<section id="status" class="page band" hidden>
+<div class="wrap" id="threats"><div class="head"><h2>Threat clocks</h2><button class="edit" data-open="clock">Add a threat</button></div><p class="soft">When a clock fills, it happens to everyone.</p><div id="clocks" class="grid"></div></div>
+<div class="wrap life" id="morale">
   <div><h2>Expedition morale</h2><p class="soft">Shared by every group, in camp and in the field.</p><div id="moraleBox"></div><div class="row edit" style="margin-top:12px"><button data-open="morale">Adjust morale</button></div></div><div id="moved"></div>
-</div></section>
-<section id="groups" class="page band" hidden><div class="wrap"><div class="head"><h2>Groups in the field</h2><button class="edit" data-open="group">Add a group</button></div><div id="groupList" class="grid"></div></div></section>
+</div>
+<div class="wrap" id="groups"><div class="head"><h2>Groups in the field</h2><button class="edit" data-open="group">Add a group</button></div><div id="groupList" class="grid"></div></div></section>
 <section id="projects" class="page band" hidden><div class="wrap"><div class="head"><h2>Camp projects</h2><button class="edit" data-open="project">Propose a project</button></div><p class="soft">Projects make the camp stronger in the weekly game. Any group can pay towards them, and they work once finished.</p><div id="projectList" class="grid"></div></div></section>
 
 <section id="upgrades" class="page band" hidden><div class="wrap"><div class="head"><h2>Camp upgrades</h2><button class="edit" data-open="tech">Add an upgrade</button></div><p class="soft">Bring finds back to camp, study them, and improve how the camp works, eats and gets through the night.</p><div id="tree"></div></div></section>
@@ -314,27 +309,12 @@ const empty=t=>`<p class="soft" style="padding-block:14px">${t}</p>`;
 function intro(){if(ready.has('all'))say('')}
 function asDM(on){admin=on;document.body.classList.toggle('dm',on);draw();route();intro()}
 function route(){
-  let p=location.hash.slice(1);if(p==='explorators')p='expeditioners';const ps=[...document.querySelectorAll('.page')];
-  if(!ps.some(x=>x.id===p)||(!admin&&$(p).classList.contains('dmonly')))p='home';
-  ps.forEach(x=>x.hidden=x.id!==p);$('pitch').hidden=p!=='home';
+  let p=location.hash.slice(1);if(p==='explorators')p='expeditioners';const part=['threats','morale','groups'].includes(p)&&p;if(part)p='status'; // older links
+  const ps=[...document.querySelectorAll('.page')];
+  if(!ps.some(x=>x.id===p)||(!admin&&$(p).classList.contains('dmonly')))p='week';
+  ps.forEach(x=>x.hidden=x.id!==p);$('pitch').hidden=p!=='week';
   document.querySelectorAll('nav a').forEach(a=>{const on=a.hash==='#'+p;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(on)a.parentNode.scrollLeft=a.offsetLeft-a.parentNode.offsetLeft-60});
-  scrollTo(0,0);
-}
-function overview(){
-  const ix=dial(),sg=(admin&&stageAt(ix))||by('expedition','stage'),rs=resources(),low=rs.filter(r=>stock(r.id)<=n(r.low)),fed=rs.filter(r=>upkeep(r)>0).map(r=>[r,Math.max(0,Math.floor(stock(r.id)/upkeep(r)))]).sort((a,b)=>a[1]-b[1])[0];
-  const m=morale(),rep=[...S.reports].sort((a,b)=>n(b.day)-n(a.day)||n(b.at)-n(a.at))[0],open=S.projects.filter(p=>!Object.entries(p.cost||{}).every(([r,v])=>given(p.id,r)>=n(v))),can=S.techs.filter(t=>!done(t)&&wants(t).every(done)&&Object.entries(t.cost||{}).every(([r,v])=>stock(r)>=n(v)));
-  const few=l=>l.slice(0,3).map(x=>x.name).join(', ')+(l.length>3?' and '+(l.length-3)+' more':'');
-  const c=(h,t,big,x,w)=>`<a class="card ${w?'warn':''}" href="#${h}"><h3>${t}</h3><b>${esc(big)}</b><span class="soft">${esc(x)}</span></a>`;
-  const cw=crews();$('overview').innerHTML=c('week','This week',setCrews()+' of '+cw.n,'crews set to work'+(P().events.length?'. '+P().events.map(e=>e.name).join(', '):''))+c('dial','The Pale Dial',ix,sg?sg.name:'')+
-   c('map','Shared map',S.hexes.filter(h=>TER[h.terrain]).length,'hexes charted of '+COLS*ROWS)+
-   `<a class="card" href="#threats"><h3>Threat clocks</h3>${[...S.clocks].sort((a,b)=>filled(b)/(n(b.size)||6)-filled(a)/(n(a.size)||6)).map(k=>{const z=n(k.size)||6,f=filled(k);return`<span class="tl ${f>=z-1?'lead':''}"><span title="${esc(k.name)}">${esc(k.name)}</span><span>${f>=z?'Happened':f+' of '+z}</span></span>`}).join('')||'<span class="soft">No known threats</span>'}</a>`+
-   c('morale','Expedition morale',m+' of 10',mood(m),m<=3)+
-   c('groups','Groups',S.groups.length,S.groups.map(g=>g.name).join(', ')||'No groups yet')+
-   c('npcs','NPCs',S.npcs.length,npcs()[0]?'Latest news: '+npcs()[0].name:'Nobody met yet')+
-   c('projects','Camp projects',(S.projects.length-open.length)+' of '+S.projects.length,'finished. '+(open.some(begun)?'Under way: '+few(open.filter(begun)):open.length?'None under way':''))+
-   c('upgrades','Camp upgrades',S.techs.filter(done).length+' of '+S.techs.length,can.length?'unlocked. Affordable now: '+few(can):'unlocked')+
-   c('expeditioners','Expeditioners','Level '+xLevel(),remains()+' Pale remains in store. '+lvText())+
-   c('reports','Field reports',S.reports.length,rep?'Latest: '+rep.title:'No reports yet');
+  scrollTo(0,0);if(part&&part!=='threats')$(part).scrollIntoView();
 }
 addEventListener('hashchange',route);
 
@@ -429,7 +409,7 @@ function draw(){
   $('name').textContent=x.name||'The Landfall Expedition';$('pitch').textContent=x.pitch||'Several groups, one camp, one map.';$('day').textContent='Week '+today();
   if(!by('groups',me))me='';
   $('me').innerHTML='<option value="">The camp</option>'+S.groups.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');$('me').value=me;
-  drawMap();overview();
+  drawMap();
   const ix=dial(),pt=(v,q)=>{const a=Math.PI*(1-v/100);return(150+q*Math.cos(a)).toFixed(1)+' '+(150-q*Math.sin(a)).toFixed(1)};
   let f=`<path d="M${pt(0,132)}A132 132 0 0 1 ${pt(100,132)}" fill="none" stroke="#cdbdb8" stroke-width="16"/>`+(ix?`<path d="M${pt(0,132)}A132 132 0 0 1 ${pt(ix,132)}" fill="none" stroke="#25152a" stroke-width="16"/>`:'');
   for(let v=0;v<=100;v+=5)f+=`<path d="M${pt(v,v%20?116:110)}L${pt(v,122)}" stroke="#25152a" stroke-width="${v%20?1.5:3}"/>`;
