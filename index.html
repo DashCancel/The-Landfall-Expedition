@@ -170,7 +170,7 @@ nav>div>span{display:block;font-size:14px;color:var(--soft)}nav>div>div{display:
 .card .row{margin-top:auto;padding-top:6px}
 .flag{display:inline-block;width:18px;height:14px;clip-path:polygon(0 0,100% 50%,0 100%);margin-right:8px}
 .alt{background:var(--deep)}
-.does2{list-style:none;padding:0;margin:0 0 2px;display:grid;gap:4px;font-weight:700;color:#f2c879}.does2 .loss{color:#ff5c5c}.tech.done .does2{color:#7d5200}.tech.done .loss{color:#b01522}.tale{font-size:.92em}.costs{margin-top:auto;padding-top:8px;display:grid;gap:4px}.costs{gap:8px}
+.does2{list-style:none;padding:0;margin:0 0 2px;display:grid;gap:4px;font-weight:700;color:#f2c879}.does2 .loss{color:#ff5c5c}.tale{font-size:.92em}.costs{margin-top:auto;padding-top:8px;display:grid;gap:4px}.costs{gap:8px}
 .need{display:grid;grid-template-columns:1fr auto;gap:0 10px}.need .bar{grid-column:1/-1;background:var(--bg)}
 </style>
 <style>
@@ -178,11 +178,13 @@ nav>div>span{display:block;font-size:14px;color:var(--soft)}nav>div>div{display:
 .tpic{display:block;width:calc(100% + 12px);height:auto;margin:-6px -6px 6px}.tm{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-bottom:6px}.tm i{width:13px;height:13px;transform:rotate(45deg);border:1.5px solid #a07c43;background:#130b14}.tm .on{background:#e2563b;border-color:#ff9a72}#clocks,#projectList{grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr))}.full{outline:2px solid var(--hot)}
 
 details{border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:700;padding:10px 0}.ev{padding:10px 0;border-top:1px solid var(--line)}
-#tree{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 44px;margin-top:16px;align-items:start}#tree .card{padding:14px;font-size:16px}#tree .card h3{font-size:22px;overflow-wrap:break-word}#tree .tier{color:var(--soft)}@media(min-width:1272px){#tree{width:min(1720px,100vw - 48px);margin-left:50%;transform:translateX(-50%)}}
-#tree>div{display:grid;gap:16px;position:relative}#tree>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.tech.done{background:var(--ink);color:#25152a}.tech.done .soft{color:#5c4463}.tech.done button{border-color:#5c4463}.tech.shut{background:var(--bg);border:1px dashed var(--line)}
+#tree{margin-top:16px}#tree .tier{color:var(--soft)}#tree.wide{display:grid;grid-template-columns:minmax(0,1fr) 288px;gap:0 34px;align-items:start}
+.tiers{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;margin-bottom:14px}.nodes{position:relative}.nodes svg{position:absolute;inset:0;width:100%;height:100%}.nodes path{fill:none;stroke:#6a5470;stroke-width:2;stroke-dasharray:4 6;vector-effect:non-scaling-stroke}.nodes .on{stroke:#ecc378;stroke-width:3;stroke-dasharray:none}
+.node{display:block;border:0;background:none;padding:0;min-height:0;text-align:center;color:var(--ink);touch-action:manipulation}.nodes .node{position:absolute;width:19%;transform:translateX(-50%)}.node img{display:block;width:92px;height:92px;margin:auto;border-radius:50%;transition:transform .15s,box-shadow .15s}.node span{display:inline-block;margin-top:6px;font:600 17px/1.05 Grenze,serif;text-shadow:0 0 4px #150e17,0 0 4px #150e17,0 0 8px #150e17}
+.node:hover{background:none}.node:hover img{transform:scale(1.06)}.node.s2 span{color:#f4d79a}.node.s0 span{color:#a797ac}.node[aria-pressed=true] img,.node[aria-expanded=true] img{box-shadow:0 0 0 3px #150e17,0 0 0 6px #ffe2a0}.node:focus-visible{outline:0}.node:focus-visible img{box-shadow:0 0 0 3px #150e17,0 0 0 6px #fff}@media(prefers-reduced-motion:reduce){.node img{transition:none}}
+.techinfo{position:sticky;top:76px}.techinfo>img{display:block;width:168px;height:168px;margin:0 auto 4px}.techinfo h3{overflow-wrap:break-word}.techinfo .short{font-style:normal;color:#ff6a5e;font-size:15px;margin-right:12px}.techinfo .costs{margin-top:4px}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));grid-auto-flow:dense;gap:16px 8px;align-items:start;margin:10px 0 26px}.shelf .techinfo{grid-column:1/-1;position:static}
 @media(max-width:900px){.life{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:1240px){#tree{grid-template-columns:minmax(0,1fr);gap:28px}#tree>div{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}#tree .tier{grid-column:1/-1}#tree>svg{display:none}}
 </style>
 <section id="threats" class="page band" hidden><div class="wrap"><div class="head"><h2>Threat clocks</h2><button class="edit" data-open="clock">Add a threat</button></div><div id="clocks" class="grid"></div></div></section>
 <section id="projects" class="page band" hidden><div class="wrap"><div class="head"><h2>Camp projects</h2><button class="edit" data-open="project">Propose a project</button></div><div id="projectList" class="grid"></div></div></section>
@@ -291,7 +293,7 @@ h2{font-size:46px;color:var(--gold);text-shadow:0 0 10px #0f0910}h2::after{conte
 #supplies{border-color:#8c6d3c}#supplies .sup{min-width:0;grid-template:"i b n" auto "i s s" auto/auto auto 1fr;gap:0 7px;align-items:center;padding:6px 7px;border-color:#3d2c40}#supplies .ic{grid-area:i;display:block}#supplies .sup b{grid-area:b;font-size:28px;text-align:left;color:var(--gold)}#supplies .sup span{grid-area:s;font-size:14px;color:var(--soft)}#supplies .sup small{grid-area:n;max-width:150px;overflow:hidden;text-overflow:ellipsis}#supplies .low b{color:var(--hot)}
 .need .ic,#wTable .ic{width:32px;height:32px;margin-right:8px}.need>span{display:flex;align-items:center;min-height:34px}#wTable .ic{vertical-align:-10px;margin-left:-3px}@media(min-width:621px){#wTable td:first-child{white-space:nowrap}}
 .card,.plan aside,#place{border:18px solid!important;border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg fill='none' stroke='%23a07c43'%3E%3Cpath d='M16 3H74L87 16V74L74 87H16L3 74V16Z' stroke-width='1.6'/%3E%3Cpath d='M20 8H70L82 20V70L70 82H20L8 70V20Z' stroke-width='.8' stroke='%235e4a33'/%3E%3C/g%3E%3Cg fill='%23a07c43'%3E%3Cpath d='M8 4L12 8L8 12L4 8Z'/%3E%3Cpath d='M82 4L86 8L82 12L78 8Z'/%3E%3Cpath d='M8 78L12 82L8 86L4 82Z'/%3E%3Cpath d='M82 78L86 82L82 86L78 82Z'/%3E%3C/g%3E%3C/svg%3E") 24/18px!important;border-radius:0;padding:0 2px 2px!important;clip-path:polygon(13px 0,calc(100% - 13px) 0,100% 13px,100% calc(100% - 13px),calc(100% - 13px) 100%,13px 100%,0 calc(100% - 13px),0 13px);background:linear-gradient(#271a2b,#1d1321) border-box}
-#tree .card,#xtree .card{clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);border-width:15px!important;border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg fill='none' stroke='%23a07c43'%3E%3Cpath d='M16 3H74L87 16V74L74 87H16L3 74V16Z' stroke-width='1.6'/%3E%3Cpath d='M20 8H70L82 20V70L70 82H20L8 70V20Z' stroke-width='.8' stroke='%235e4a33'/%3E%3C/g%3E%3Cg fill='%23a07c43'%3E%3Cpath d='M8 4L12 8L8 12L4 8Z'/%3E%3Cpath d='M82 4L86 8L82 12L78 8Z'/%3E%3Cpath d='M8 78L12 82L8 86L4 82Z'/%3E%3Cpath d='M82 78L86 82L82 86L78 82Z'/%3E%3C/g%3E%3C/svg%3E") 24/15px!important;padding:0!important}
+#xtree .card{clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);border-width:15px!important;border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg fill='none' stroke='%23a07c43'%3E%3Cpath d='M16 3H74L87 16V74L74 87H16L3 74V16Z' stroke-width='1.6'/%3E%3Cpath d='M20 8H70L82 20V70L70 82H20L8 70V20Z' stroke-width='.8' stroke='%235e4a33'/%3E%3C/g%3E%3Cg fill='%23a07c43'%3E%3Cpath d='M8 4L12 8L8 12L4 8Z'/%3E%3Cpath d='M82 4L86 8L82 12L78 8Z'/%3E%3Cpath d='M8 78L12 82L8 86L4 82Z'/%3E%3Cpath d='M82 78L86 82L82 86L78 82Z'/%3E%3C/g%3E%3C/svg%3E") 24/15px!important;padding:0!important}
 .card.shut,.xlvl.shut .card{border-image-source:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg fill='none' stroke='%235a4660'%3E%3Cpath d='M16 3H74L87 16V74L74 87H16L3 74V16Z' stroke-width='1.6'/%3E%3Cpath d='M20 8H70L82 20V70L70 82H20L8 70V20Z' stroke-width='.8' stroke='%233d2c40'/%3E%3C/g%3E%3Cg fill='%235a4660'%3E%3Cpath d='M8 4L12 8L8 12L4 8Z'/%3E%3Cpath d='M82 4L86 8L82 12L78 8Z'/%3E%3Cpath d='M8 78L12 82L8 86L4 82Z'/%3E%3Cpath d='M82 78L86 82L82 86L78 82Z'/%3E%3C/g%3E%3C/svg%3E")!important;background:#1a111d border-box!important}
 .card.done,.card.got,#wEvents .card{background:#e9d9b8 border-box;color:#25152a}
 .card h3{font-size:27px;padding-bottom:9px;margin-bottom:4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 5' preserveAspectRatio='none'%3E%3Cpath d='M0 0L400 2.5L0 5Z' fill='%23b5311f'/%3E%3C/svg%3E") 0 100%/100% 4px no-repeat}.card .head h3{flex:1 1 60%}
@@ -499,10 +501,7 @@ function draw(){
     
     return`<article class="card ${full?'full':''}"><img class="tpic" src="threats/${SCENES[c.pic]?c.pic:'sky'}-${lv}.webp" alt="" width="720" height="352"><div class="tm" role="img" aria-label="${f} of ${z} steps">${Array.from({length:z},(_,q)=>`<i class="${q<f?'on':''}"></i>`).join('')}</div><h3>${esc(c.name)}</h3><p>${esc(c.effect)}</p><div class="row">${btn('tick',c.id,'Move clock')}${btn('clock',c.id,'Edit')}</div></article>`}).join('')||empty('No known threats. Enjoy it.');
   drawWeek();drawEvents();drawX();drawNpcs();
-  $('tree').innerHTML='<svg aria-hidden="true"></svg>'+TIERS.map(t=>`<div><h3 class="tier">Tier ${t}</h3>${S.techs.filter(x=>n(x.tier)===t).sort((a,b)=>n(a.at)-n(b.at)).map(x=>{
-    const d=done(x),miss=wants(x).filter(w=>!done(w)),cost=Object.entries(x.cost||{}).filter(([,v])=>n(v)>0);
-    return`<article class="card tech ${d?'done':miss.length?'shut':''}" data-tech="${esc(x.id)}"><h3>${esc(x.name)}</h3>${gearText(x)}<p class="soft tale">${esc(x.effect)}</p><p>${d?'<b>Unlocked</b>':'<b>Costs</b> '+(cost.map(([r,v])=>fmt(n(v))+' '+esc(by('resources',r)?.name||'removed supply')).join(', ')||'nothing')}</p>${miss.length?`<p><b>Needs</b> ${miss.map(w=>esc(w.name)).join(' and ')}</p>`:''}<div class="row">${d?btn('relock',x.id,'Lock again'):miss.length?'':btn('study',x.id,'Unlock','go')}${btn('tech',x.id,'Edit')}</div></article>`}).join('')}</div>`).join('');
-  wires();
+  drawTree();
   const rs=S.reports.filter(r=>!leads||r.lead).sort((a,b)=>n(b.day)-n(a.day)||n(b.at)-n(a.at));
   $('reportList').innerHTML=rs.map(r=>`<article class="rep"><div class="soft">Week ${n(r.day)}<br>${esc(gname(r.by))}${r.author?'<br>'+esc(r.author):''}</div><div><h3>${esc(r.title)}</h3>${r.lead?'<p class="lead">Open lead</p>':''}<p style="margin-top:6px">${esc(r.body)}</p>${btn('report',r.id,'Edit','txt')}</div></article>`).join('')||empty(leads?'No open leads.':'No reports yet.');
   const ls=[...S.ledger].sort((a,b)=>n(b.at)-n(a.at));$('more').hidden=all||ls.length<=15;
@@ -510,13 +509,47 @@ function draw(){
 }
 
 const TIERS=[1,2,3,4,5];
-function wires(){
-  const t=$('tree'),v=t.querySelector('svg'),o=t.getBoundingClientRect();if(!v)return;let p='';
-  for(const x of S.techs)for(const w of wants(x)){const a=t.querySelector(`[data-tech="${CSS.escape(w.id)}"]`)?.getBoundingClientRect(),b=t.querySelector(`[data-tech="${CSS.escape(x.id)}"]`)?.getBoundingClientRect();if(!a||!b)continue;
-    const x1=a.right-o.left,y1=a.top+a.height/2-o.top,x2=b.left-o.left,y2=b.top+b.height/2-o.top,q=(x2-x1)/2;p+=`<path d="M${x1} ${y1}C${x1+q} ${y1} ${x2-q} ${y2} ${x2} ${y2}" fill="none" stroke="${done(w)?'#f3e8dc':'#80688a'}" stroke-width="2"/>`}
-  v.innerHTML=p;
+// Upgrades with their own seal: upgrades/<id>-0 out of reach, -1 can be unlocked, -2 unlocked. Others show a keyhole
+const SEALS=['t1','t2','t3','t4','t5','t6','t7',...Array.from({length:20},(_,i)=>'u'+(i+1))];
+const techState=x=>done(x)?2:wants(x).some(w=>!done(w))?0:1,seal=x=>`upgrades/${SEALS.includes(x.id)?x.id:'any'}-${techState(x)}.webp`;
+const sortTech=(a,b)=>n(a.at)-n(b.at)||String(a.name).localeCompare(b.name);
+// Which row each seal sits on, so that lines stay short and never run through another seal
+function treeRows(){
+  const T=[...S.techs].sort((a,b)=>n(a.tier)-n(b.tier)||sortTech(a,b)),row={},via={},busy={},free=(t,r)=>!(busy[t]||[]).some(q=>Math.abs(q-r)<.95),take=(t,r)=>(busy[t]??=[]).push(r),between=(w,x)=>TIERS.filter(t=>t>n(w.tier)&&t<n(x.tier));
+  const root={};T.forEach(x=>root[x.id]=x.id);const top=i=>root[i]===i?i:top(root[i]);T.forEach(x=>wants(x).forEach(w=>root[top(x.id)]=top(w.id)));
+  const fam={};T.forEach(x=>(fam[top(x.id)]??=[]).push(x));const all=Object.values(fam);let base=0;
+  for(const F of all.filter(f=>f.length>1)){
+    let r=base,low=base;
+    for(const x of F){const W=wants(x);let want=W.length?W.reduce((a,w)=>a+row[w.id],0)/W.length:r++;let k=0,q=want;
+      // A line that skips a tier runs straight along its own row first, or along the new one if a seal is in the way
+      const clear=()=>q>=base&&free(n(x.tier),q)&&W.every(w=>between(w,x).every(t=>free(t,row[w.id]))||between(w,x).every(t=>free(t,q)));
+      while(!clear()&&k<200){k++;q=want+(k%2?1:-1)*Math.ceil(k/2)*.5}
+      row[x.id]=q;take(n(x.tier),q);low=Math.max(low,q);
+      for(const w of W){const late=between(w,x).every(t=>free(t,row[w.id]));via[w.id+' '+x.id]=late;between(w,x).forEach(t=>take(t,late?row[w.id]:q))}}
+    base=Math.ceil(low)+1}
+  for(const[x]of all.filter(f=>f.length===1).sort((a,b)=>sortTech(a[0],b[0]))){let q=0;while(!free(n(x.tier),q))q++;row[x.id]=q;take(n(x.tier),q)}
+  return{row,via};
 }
-const wireWatch=new ResizeObserver(wires);wireWatch.observe($('tree'));document.fonts?.ready.then(wires);
+const treeWide=matchMedia('(min-width:1000px)');treeWide.addEventListener('change',()=>drawTree());
+let selTech='';
+function drawTree(){
+  const wide=treeWide.matches,T=[...S.techs].sort((a,b)=>n(a.tier)-n(b.tier)||sortTech(a,b)),was=document.activeElement?.dataset?.tech,t=$('tree');
+  if(!T.length){t.className='';t.innerHTML=empty('No upgrades yet.');return}
+  if(!by('techs',selTech))selTech='';
+  const cur=by('techs',selTech)||(wide?T.find(x=>techState(x)===1)||T[0]:null);
+  const node=(x,st='')=>{const k=techState(x);return`<button class="node s${k}" data-tech="${esc(x.id)}" ${wide?`aria-pressed="${x===cur}"`:`aria-expanded="${x===cur}"`} aria-label="${esc(x.name)}, ${['out of reach','can be unlocked','unlocked'][k]}"${st}><img src="${seal(x)}" alt="" width="300" height="300"><span>${esc(x.name)}</span></button>`};
+  const info=x=>{const k=techState(x),miss=wants(x).filter(w=>!done(w)),cost=Object.entries(x.cost||{}).filter(([,v])=>n(v)>0);
+    return`<article class="card techinfo" id="techInfo">${wide?`<img src="${seal(x)}" alt="" width="300" height="300">`:''}<h3>${esc(x.name)}</h3>${gearText(x)}<p class="soft tale">${esc(x.effect)}</p>${k===2?'<p class="lead">Unlocked</p>':`<div class="costs">${cost.map(([r,v])=>`<div class="need"><span>${pic(r)}${esc(by('resources',r)?.name||'Removed supply')}</span><span>${stock(r)<n(v)?`<em class="short">${fmt(Math.max(0,stock(r)))} in store</em>`:''}<b>${fmt(n(v))}</b></span></div>`).join('')||'<p>Costs nothing</p>'}</div>`}${miss.length?`<p><b>Needs</b> ${miss.map(w=>esc(w.name)).join(' and ')}</p>`:''}<div class="row">${k===2?btn('relock',x.id,'Lock again'):k?btn('study',x.id,'Unlock','go'):''}${btn('tech',x.id,'Edit')}</div></article>`};
+  if(wide){
+    const{row,via}=treeRows(),H=136,y=x=>row[x.id]*H+46,h=Math.max(...T.map(y))+92,X=x=>n(x.tier)*100-50;
+    const line=(x,w)=>{const a=X(w),b=X(x),c=y(w),d=y(x);const m=via[w.id+' '+x.id]?b-100:a;return`<path class="${done(w)?'on':''}" d="M${a} ${c}H${m}C${m+62} ${c} ${m+38} ${d} ${m+100} ${d}H${b}"/>`};
+    t.className='wide';t.innerHTML=`<div class="branches"><div class="tiers">${TIERS.map(k=>`<h3 class="tier">Tier ${k}</h3>`).join('')}</div><div class="nodes" style="height:${h}px"><svg viewBox="0 0 500 ${h}" preserveAspectRatio="none" aria-hidden="true">${[0,1].map(on=>T.map(x=>wants(x).filter(w=>+done(w)===on).map(w=>line(x,w)).join('')).join('')).join('')}</svg>${T.map(x=>node(x,` style="left:${X(x)/5}%;top:${y(x)-46}px"`)).join('')}</div></div>${info(cur)}`;
+  }else{
+    t.className='';t.innerHTML=TIERS.filter(k=>T.some(x=>n(x.tier)===k)).map(k=>`<h3 class="tier">Tier ${k}</h3><div class="shelf">${T.filter(x=>n(x.tier)===k).map(x=>node(x)+(x===cur?info(x):'')).join('')}</div>`).join('');
+  }
+  if(was)t.querySelector(`[data-tech="${CSS.escape(was)}"]`)?.focus({preventScroll:true});
+}
+$('tree').addEventListener('click',e=>{const b=e.target.closest('[data-tech]');if(!b)return;const i=b.dataset.tech;selTech=!treeWide.matches&&selTech===i?'':i;drawTree();if(!treeWide.matches&&selTech)$('techInfo').scrollIntoView({block:'nearest'})});
 // Camps away from base camp: name, colour, icon
 const SITE={waycamp:['Waycamp','#ff7a59','M0-10C5-5 7-2 7 2A7 6 0 0 1-7 2C-7-1-4-2-3-6C-1-4 0-5 0-10ZM-9 11L9 7M-9 7L9 11'],outpost:['Inland outpost','#f3e8dc','M-6 10L-4-1H4L6 10M-7-1V-9H-4V-6H-2V-9H2V-6H4V-9H7V-1ZM-5 5H5'],forward:['Forward camp','#f2c14e','M-10 9L-1-4L8 9ZM-1-4V-11L7-8.5L-1-6M-1 9V4']};
 // Places worth marking: group, then name and icon. The group gives the colour
