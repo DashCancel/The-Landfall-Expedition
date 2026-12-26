@@ -49,11 +49,12 @@ nav>div>span{display:block;font-size:14px;color:var(--soft)}nav>div>div{display:
 #side h2{font-size:18px}#side .head{flex:none;gap:0 12px}#side h3{font-size:19px}#side p{font-size:15px}#side .txt{font-size:15px}#side .more{display:none}
 #groupList{display:flex;flex-wrap:wrap;gap:6px 28px}#groupList article{display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline}
 @media(max-width:620px){#side{display:block}#side .head{display:none}body.dm #side .head{display:flex}}
-@media(min-width:1440px){:root{--side:270px}body{padding-right:var(--side)}#supplies{margin-right:calc(-1*var(--side));padding-right:var(--side)}
-#side{position:fixed;top:60px;right:0;bottom:0;width:var(--side);margin:0;display:block;overflow-y:auto;background:var(--deep);border:0;border-left:1px solid var(--line);padding:22px 20px;z-index:4}
+@media(min-width:1440px){:root{--side:clamp(212px,(100vw - 1256px)/2,300px)}.wrap{max-width:min(1240px,100% - 2*var(--side))}#supplies .wrap{max-width:1240px}
+#side{position:fixed;top:60px;right:0;bottom:0;width:var(--side);margin:0;display:block;overflow-y:auto;background:var(--deep);border:0;border-left:1px solid var(--line);padding:22px 16px;z-index:4}
 #side h2{font-size:26px}#side h3{font-size:21px}#side p{font-size:16px}#side .more{display:block}
 #groupList{display:grid;gap:0;margin-top:10px}#groupList article{display:grid;gap:4px;padding:14px 0;border-top:1px solid var(--line)}}
-@media(min-width:1440px) and (max-width:1530px){nav>div{padding-inline:15px}nav>div>div{gap:14px}}
+@media(min-width:1440px) and (max-width:1690px){nav>div{padding-inline:12px}nav>div>div{gap:12px}nav a{font-size:16px}#sea svg{min-width:0!important}.mapgrid{gap:20px}}
+@media(min-width:1440px) and (max-width:1500px){nav>div{padding-inline:9px}nav>div>div{gap:10px}#week .plan{grid-template-columns:minmax(0,1fr)}#week .plan aside{position:static}}
 </style>
 <div id="supplies" role="region" aria-label="Morale and common stores"><div class="wrap" id="supplyBar" tabindex="0"></div></div>
 <header class="wrap top">
@@ -184,7 +185,7 @@ nav>div>span{display:block;font-size:14px;color:var(--soft)}nav>div>div{display:
 .clock{display:flex;gap:14px;align-items:center}.clock svg{flex:none;width:84px;height:84px}.full{outline:2px solid var(--hot)}
 
 details{border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:700;padding:10px 0}.ev{padding:10px 0;border-top:1px solid var(--line)}
-#tree{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 44px;margin-top:16px;align-items:start}#tree .card{padding:14px;font-size:16px}#tree .card h3{font-size:22px;overflow-wrap:break-word}#tree .tier{color:var(--soft)}@media(min-width:1272px){#tree{width:min(1720px,100vw - 64px - var(--side));margin-left:50%;transform:translateX(-50%)}}
+#tree{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 44px;margin-top:16px;align-items:start}#tree .card{padding:14px;font-size:16px}#tree .card h3{font-size:22px;overflow-wrap:break-word}#tree .tier{color:var(--soft)}@media(min-width:1272px){#tree{width:min(1720px,100vw - 64px - 2*var(--side));margin-left:50%;transform:translateX(-50%)}}
 #tree>div{display:grid;gap:16px;position:relative}#tree>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .tech.done{background:var(--ink);color:#25152a}.tech.done .soft{color:#5c4463}.tech.done button{border-color:#5c4463}.tech.shut{background:var(--bg);border:1px dashed var(--line)}
 @media(max-width:900px){.life{grid-template-columns:minmax(0,1fr)}}
