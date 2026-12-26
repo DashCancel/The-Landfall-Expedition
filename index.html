@@ -138,10 +138,10 @@ nav>div>span{display:block;font-size:14px;color:var(--soft)}nav>div>div{display:
 .mapgrid{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(280px,1fr);gap:28px;align-items:start}
 #mapKey{margin-top:12px}.keys,.marks{display:flex;flex-wrap:wrap;gap:8px 22px}.keys span,.marks span{display:inline-flex;align-items:center;gap:8px}.marks{margin-block:10px;font-weight:700}#mapKey summary{cursor:pointer;padding-block:10px}#mapKey h4{margin:12px 0 6px;color:var(--ink)}
 #sea{overflow-x:auto}#sea svg{display:block;width:100%;min-width:720px;height:auto}
-.hex{cursor:pointer}.hex:focus{outline:none}.hex .f{stroke:#150c18;stroke-width:2.5}
-.hex:hover .f,.hex:focus .f,.hex.on .f{stroke:var(--ink);stroke-width:3}
-.hex text{font:500 9px "Alegreya Sans",sans-serif;fill:#80688a;text-anchor:middle;pointer-events:none}
-.hex.known text{fill:#170d1a;font-weight:700}
+.hex{cursor:pointer}.hex:focus{outline:none}.hex .f{stroke:#130b14;stroke-width:1}
+.hex:hover .f,.hex:focus .f{stroke:#ffe3a0;stroke-width:5}.hex:hover image,.hex:focus image{filter:brightness(1.18)}
+.hex text{font:500 8px "Alegreya Sans",sans-serif;fill:#8d7690;text-anchor:middle;pointer-events:none}
+.hex.known text{fill:#fff3dc;font-size:8.5px;font-weight:700;paint-order:stroke;stroke:#170d12;stroke-width:2.6px}#sea svg{filter:drop-shadow(0 6px 12px #0008)}
 #place{background:var(--panel);border-radius:4px;padding:18px;min-height:92px}#place .row{margin-top:8px}@media(max-width:900px){#place{position:static}}
 .bar{height:7px;background:var(--panel);margin-block:6px 4px}.bar i{display:block;height:100%;background:var(--ink)}
 .low b{color:var(--hot)}.low .bar i{background:var(--hot)}
@@ -361,7 +361,7 @@ function route(){
 }
 addEventListener('hashchange',route);
 
-const roadLine=(d,w=4)=>['#170d1a','#f6e7c8'].map((c,i)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${i?w:w+3.5}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+const roadLine=(d,w=4)=>['#170d1a','#dcc190'].map((c,i)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${i?w:w+3.5}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
 // Roads join other roads, base camp and waycamps
 const deck=(x,y,a,z=.85)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(0)}) scale(${z})"><path d="M-11-5.5H11V5.5H-11Z" fill="#a8683a" stroke="#170d1a" stroke-width="2" stroke-linejoin="round"/><path d="M-5.5-5V5M0-5V5M5.5-5V5" stroke="#170d1a" stroke-width="1.4"/><path d="M-13-6H13M-13 6H13" stroke="#170d1a" stroke-width="3" stroke-linecap="round"/></g>`;
 const paved=h=>h.road||h.bridge;
@@ -426,19 +426,30 @@ async function syncPlace(z,on){
 }
 const syncRegion=async(i,on)=>{for(const z of S.secrets.filter(z=>z.region===i))await syncPlace(z,on)};
 const showRegion=(i,name)=>db.doc('expedition/region-'+i).set({name,color:regColor(i),hexes:S.secrets.filter(z=>z.region===i).map(z=>z.id)});
+const tile=(t,c,r)=>`tiles/${t}${t==='camp'?0:(c*7+r*13+((c*r)%5))%3}.webp`;
+// Rivers run on from one charted river hex to the next, and out to the sea
+function rivers(at,ok){
+  const kin=(c,r)=>{const o=r%2;return[[1,0],[o-1,1],[o,1],[-1,0],[o,-1],[o-1,-1]].map(([a,b])=>[c+a,r+b])},T=(c,r)=>ok(c+'-'+r),seen=new Set();let d='';
+  const j=(c,r)=>{const[x,y]=at(c,r);return[x+((c*5+r*3)%7-3)*1.3,y+((c*3+r*5)%7-3)*1.1]},bend=(p,q,s)=>{const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,nx=q[1]-p[1],ny=p[0]-q[0];d+=`M${p.map(v=>v.toFixed(1)).join(' ')}Q${(p[0]+(mx-p[0])*.6+nx*.16*s).toFixed(1)} ${(p[1]+(my-p[1])*.6+ny*.16*s).toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}T${q.map(v=>v.toFixed(1)).join(' ')}`};
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){if(T(c,r)!=='river'||seen.has(c+'-'+r))continue;const st=[[c,r]];seen.add(c+'-'+r);let sea=null,n0=0;
+    while(st.length){const[a,b]=st.pop();n0++;let deg=0;for(const[e,f]of kin(a,b)){const t=T(e,f),k=e+'-'+f;if(t==='sea'&&!sea)sea=[[a,b],[e,f]];if(t==='river'&&!seen.has(k)){seen.add(k);st.push([e,f]);bend(j(a,b),j(e,f),(a+b)%2?1:-1);deg++}}}
+    if(sea){const p=j(...sea[0]),q=at(...sea[1]);bend(p,[p[0]+(q[0]-p[0])*.5,p[1]+(q[1]-p[1])*.5],1)}else if(n0===1){const[x,y]=at(c,r);d+=`M${x-9} ${y-22}Q${x+12} ${y-8} ${x-2} ${y+2}T${x+8} ${y+22}`}}
+  return d?`<g fill="none" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" aria-hidden="true"><path d="${d}" stroke="#170d12" stroke-width="12"/><path d="${d}" stroke="#527f88" stroke-width="9.500"/><path d="${d}" stroke="#b4cfc8" stroke-width="1.100" stroke-dasharray="9 7" transform="translate(-1.500 -1.800)"/><path d="${d}" stroke="#cfe3dc" stroke-width=".9" stroke-dasharray="6 11" stroke-dashoffset="5" transform="translate(1.800 1.600)"/></g>`:'';
+}
 function drawMap(){
   const plan=new Map(admin?S.secrets.map(x=>[x.id,x]):[]);
   const R=30,W=R*Math.sqrt(3),keep=document.activeElement?.dataset?.hex;
   const pts=[...Array(6)].map((_,i)=>{const a=Math.PI/3*i-Math.PI/2;return(R*Math.cos(a)).toFixed(1)+','+(R*Math.sin(a)).toFixed(1)}).join(' ');
-  let s='',marks='',flags='',foe='';
+  let ring='',s='',marks='',flags='',foe='';
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
     const k=c+'-'+r,h=by('hexes',k),t=h&&TER[h.terrain],z=t?null:plan.get(k),zt=z&&TER[z.terrain],o=t?marksOf(h):[],x=W/2+3+c*W+(r%2?W/2:0),y=R+3+r*R*1.5;
-    s+=`<g class="hex ${t?'known':''} ${k===sel?'on':''}" data-hex="${k}" tabindex="${k===(sel||'1-4')?0:-1}" role="button" aria-label="${label(k)}, ${t?esc(t[0]+(h.name?', '+h.name:'')+o.map(q=>', '+q[0]).join('')+(h.road?', road':'')+(h.bridge?', bridge':'')+(h.danger?', dangerous':'')):'uncharted'+(zt?', only you see: '+esc([zt[0],z.name,POI[z.poi]?.[0],z.danger&&'dangerous'].filter(Boolean).join(', ')):'')}${baron()?.hex===k?', '+esc(baron().name)+' is here':''}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><polygon class="f" points="${pts}" fill="${t?t[1]:(c*7+r*5)%3?'#2b1c33':'#271930'}"/>${zt?`<polygon points="${pts}" fill="${zt[1]}" fill-opacity=".34" pointer-events="none"/><g opacity=".6" pointer-events="none">${POI[z.poi]?`<g transform="translate(0 -6) scale(.85)">${siteIcon(POI[z.poi])}</g>`:`<path d="${zt[2]}" fill="none" stroke="#f3e8dc" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 -4) scale(.85)"/>`}${z.danger?`<g transform="translate(16 12) scale(.8)">${WARN}</g>`:''}</g>`:''}${t?'':`<text y="21"${zt?' style="fill:#d9c9d6"':''}>${label(k)}</text>`}</g>`;
-    if(t)marks+=`<g class="hex known" style="pointer-events:none" aria-hidden="true" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${o.length?o.map((q,i)=>`<g transform="translate(${o.length>1?i*23-11.5:0} -6)${o.length>1?' scale(.72)':''}">${siteIcon(q)}</g>`).join(''):held(k)&&POI[held(k).poi]?`<g opacity=".5" transform="translate(0 -6)">${siteIcon(POI[held(k).poi])}</g>`:t?`<path d="${t[2]}" fill="none" stroke="#170d1a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 ${paved(h)?-10:-3})${paved(h)?' scale(.8)':''}"/>`:''}<text y="21"${paved(h)||h.terrain==='camp'||h.site==='waycamp'?` style="paint-order:stroke;stroke:${t[1]};stroke-width:3px"`:''}>${label(k)}</text>${h.bridge&&o.length?deck(-15,10,0,.68):''}${t&&h.danger?`<polygon points="${pts}" transform="scale(.89)" fill="none" stroke="#d6342a" stroke-width="3.5" pointer-events="none"/><g transform="translate(16 12)">${WARN}</g>`:''}</g>`;
+    s+=`<g class="hex ${t?'known':''} ${k===sel?'on':''}" data-hex="${k}" tabindex="${k===(sel||'1-4')?0:-1}" role="button" aria-label="${label(k)}, ${t?esc(t[0]+(h.name?', '+h.name:'')+o.map(q=>', '+q[0]).join('')+(h.road?', road':'')+(h.bridge?', bridge':'')+(h.danger?', dangerous':'')):'uncharted'+(zt?', only you see: '+esc([zt[0],z.name,POI[z.poi]?.[0],z.danger&&'dangerous'].filter(Boolean).join(', ')):'')}${baron()?.hex===k?', '+esc(baron().name)+' is here':''}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><polygon class="f" points="${pts}" fill="#130b14"/><image href="${t?tile(h.terrain,c,r):zt?tile(z.terrain,c,r):tile('fog',c,r)}" x="-30" y="-30" width="60" height="60" pointer-events="none" ${zt?'opacity=".6"':''}/>${zt?`<g opacity=".6" pointer-events="none">${POI[z.poi]?`<g transform="translate(0 -6) scale(.85)">${siteIcon(POI[z.poi])}</g>`:''}${z.danger?`<g transform="translate(16 12) scale(.8)">${WARN}</g>`:''}</g>`:''}${t?'':`<text y="24">${label(k)}</text>`}</g>`;
+    if(t)marks+=`<g class="hex known" style="pointer-events:none" aria-hidden="true" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${o.length?o.map((q,i)=>`<g transform="translate(${o.length>1?i*23-11.5:0} -6)${o.length>1?' scale(.72)':''}">${siteIcon(q)}</g>`).join(''):held(k)&&POI[held(k).poi]?`<g opacity=".5" transform="translate(0 -6)">${siteIcon(POI[held(k).poi])}</g>`:''}<text y="24">${label(k)}</text>${h.bridge&&o.length?deck(-15,10,0,.68):''}${t&&h.danger?`<polygon points="${pts}" transform="scale(.89)" fill="none" stroke="#d6342a" stroke-width="3.5" pointer-events="none"/><g transform="translate(16 12)">${WARN}</g>`:''}</g>`;
+    if(k===sel)ring=`<polygon points="${pts}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(.97)" fill="none" stroke="#ffe3a0" stroke-width="3" pointer-events="none"/>`;
     if(baron()?.hex===k)foe=`<g pointer-events="none" aria-hidden="true" transform="translate(${x.toFixed(1)} ${(y-3).toFixed(1)})">${BARON}</g>`;
     S.groups.filter(g=>g.hex===k).forEach((g,i)=>flags+=`<g transform="translate(${(x-10+i*11).toFixed(1)} ${(y-34).toFixed(1)})" pointer-events="none"><path d="M0 28V0L18 7L0 14" fill="${color(g)}" stroke="#150c18" stroke-width="2.5" stroke-linejoin="round"/></g>`);
   }
-  $('sea').innerHTML=`<svg viewBox="0 -8 ${(W*(COLS+.5)+6).toFixed(0)} ${R*1.5*(ROWS-1)+R*2+14}" role="group" aria-label="Hex map. Use arrow keys to move between hexes.">${s}${borders((c,r)=>[W/2+3+c*W+(r%2?W/2:0),R+3+r*R*1.5],W,R)}${roads((c,r)=>[W/2+3+c*W+(r%2?W/2:0),R+3+r*R*1.5],W)}${marks}${foe}${flags}</svg>`;
+  $('sea').innerHTML=`<svg viewBox="0 -8 ${(W*(COLS+.5)+6).toFixed(0)} ${R*1.5*(ROWS-1)+R*2+14}" role="group" aria-label="Hex map. Use arrow keys to move between hexes.">${s}${rivers((c,r)=>[W/2+3+c*W+(r%2?W/2:0),R+3+r*R*1.5],k=>by('hexes',k)?.terrain)}${plan.size?`<g opacity=".5">${rivers((c,r)=>[W/2+3+c*W+(r%2?W/2:0),R+3+r*R*1.5],k=>by('hexes',k)?null:plan.get(k)?.terrain)}</g>`:''}${borders((c,r)=>[W/2+3+c*W+(r%2?W/2:0),R+3+r*R*1.5],W,R)}${roads((c,r)=>[W/2+3+c*W+(r%2?W/2:0),R+3+r*R*1.5],W)}${marks}${ring}${foe}${flags}</svg>`;
   const used=[...Object.values(POI),...Object.values(SITE)].filter(t=>S.hexes.some(h=>TER[h.terrain]&&marksOf(h).includes(t))),shut=!$('mapKey').querySelector('details')?.open;
   const zs=zones().filter(z=>!z.hidden);$('mapKey').innerHTML=(used.length||zs.length||baron()||S.hexes.some(h=>(h.danger||paved(h))&&TER[h.terrain])?`<div class="keys">${zs.map(zoneKey).join('')}${baron()?baronKey():''}${S.hexes.some(h=>h.danger&&TER[h.terrain])?dangerKey:''}${S.hexes.some(h=>h.road&&TER[h.terrain])?roadKey():''}${S.hexes.some(h=>h.bridge&&TER[h.terrain])?bridgeKey():''}${used.map(keyItem).join('')}</div>`:'')+`<details ${shut?'':'open'}><summary>All map icons</summary><h4>On any hex</h4><div class="keys">${dangerKey}${roadKey()}${bridgeKey()}${admin||baron()?baronKey():''}</div>${[['Our camps',Object.values(SITE)],...Object.entries(POIS).map(([g,[c,l]])=>[g,Object.keys(l).map(k=>POI[k])])].map(([g,l])=>`<h4>${g}</h4><div class="keys">${l.map(keyItem).join('')}</div>`).join('')}</details>`;
   if(keep)$('sea').querySelector(`[data-hex="${keep}"]`)?.focus({preventScroll:true});
