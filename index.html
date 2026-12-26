@@ -44,7 +44,7 @@ nav>div>span{display:block;font-size:14px;color:var(--soft)}nav>div>div{display:
 #supplies .sup span{font-size:15px;white-space:nowrap}#supplies .sup b{font:600 24px/1.1 Grenze,serif;text-align:right}#supplies .sup small{grid-column:1/-1;font-size:13px;color:var(--soft);white-space:nowrap}
 #supplies .low b,#supplies .low small{color:var(--hot)}
 </style>
-<div id="supplies" role="region" aria-label="Common stores"><div class="wrap" id="supplyBar" tabindex="0"></div></div>
+<div id="supplies" role="region" aria-label="Morale and common stores"><div class="wrap" id="supplyBar" tabindex="0"></div></div>
 <header class="wrap top">
   <div class="head"><h1 id="name">The Landfall Expedition</h1><div id="day">Week 1</div></div>
   <p id="pitch" class="soft" style="max-width:65ch;margin-top:6px">Several groups, one camp, one map.</p>
@@ -152,11 +152,10 @@ body.dm .job{grid-template-columns:minmax(0,1.5fr) minmax(150px,.8fr) 290px}
 </style>
 <style>
 #status>.wrap{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);gap:44px 32px;align-items:start}
-#threats{grid-column:1;grid-row:1}#groups{grid-column:1;grid-row:2}#morale{grid-column:2;grid-row:1/3;background:var(--panel);padding:22px;border-radius:4px}#morale .pips i:not(.y){background:var(--bg)}#moved{margin-top:20px}#status .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
-@media(max-width:900px){#status>.wrap{grid-template-columns:minmax(0,1fr)}#threats,#morale,#groups{grid-column:1;grid-row:auto}}
+#status .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+@media(max-width:900px){#status>.wrap{grid-template-columns:minmax(0,1fr)}}
 .life{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 48px;align-items:start}.life details{grid-column:1/-1}
 .clock{display:flex;gap:14px;align-items:center}.clock svg{flex:none;width:84px;height:84px}.full{outline:2px solid var(--hot)}
-#mood{font:600 52px/1 Grenze,serif}.pips{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-block:8px}.pips i{height:14px;background:var(--panel)}.pips i.y{background:var(--ink)}.bad .pips i.y{background:var(--hot)}
 
 details{border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:700;padding:10px 0}.ev{padding:10px 0;border-top:1px solid var(--line)}
 #tree{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 44px;margin-top:16px;align-items:start}#tree .card{padding:14px;font-size:16px}#tree .card h3{font-size:22px;overflow-wrap:break-word}#tree .tier{color:var(--soft)}@media(min-width:1272px){#tree{width:min(1720px,100vw - 48px);margin-left:50%;transform:translateX(-50%)}}
@@ -167,8 +166,7 @@ details{border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:700;
 </style>
 <section id="status" class="page band" hidden><div class="wrap">
 <div id="threats"><div class="head"><h2>Threat clocks</h2><button class="edit" data-open="clock">Add a threat</button></div><p class="soft">When a clock fills, it happens to everyone.</p><div id="clocks" class="grid"></div></div>
-<div id="morale"><div class="head"><h2>Morale</h2><button class="edit" data-open="morale">Adjust morale</button></div><p class="soft">Shared by the whole expedition, in camp and in the field.</p><div id="moraleBox"></div><div id="moved"></div></div>
-<div id="groups"><div class="head"><h2>Groups in the field</h2><button class="edit" data-open="group">Add a group</button></div><div id="groupList" class="grid"></div></div>
+<div id="groups"><div class="head"><h2>Groups</h2><button class="edit" data-open="group">Add a group</button></div><div id="groupList" class="grid"></div></div>
 </div></section>
 <section id="projects" class="page band" hidden><div class="wrap"><div class="head"><h2>Camp projects</h2><button class="edit" data-open="project">Propose a project</button></div><p class="soft">Projects make the camp stronger in the weekly game. Any group can pay towards them, and they work once finished.</p><div id="projectList" class="grid"></div></div></section>
 
@@ -317,7 +315,7 @@ function route(){
   if(!ps.some(x=>x.id===p)||(!admin&&$(p).classList.contains('dmonly')))p='week';
   ps.forEach(x=>x.hidden=x.id!==p);$('pitch').hidden=p!=='week';
   document.querySelectorAll('nav a').forEach(a=>{const on=a.hash==='#'+p;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(on){const v=a.closest('nav');v.scrollLeft+=a.getBoundingClientRect().left-v.getBoundingClientRect().left-60}});
-  scrollTo(0,0);if(part&&part!=='threats')$(part).scrollIntoView();
+  scrollTo(0,0);if(part==='groups')$(part).scrollIntoView();
 }
 addEventListener('hashchange',route);
 
@@ -428,11 +426,12 @@ function draw(){
     $('regions').innerHTML=[...S.regions].sort((a,b)=>n(a.order)-n(b.order)).map(x=>`<article class="card"><h3>${esc(x.name)}</h3><p class="soft">${esc(x.terrain)}</p><p><b>${esc(x.baron)}</b>${x.block?' ('+esc(x.block)+')':''}</p><p>${esc(x.nature)}</p><p><b>Lesser:</b> ${esc(x.lesser)}</p><p><b>Greater:</b> ${esc(x.greater)}</p>${x.notes?`<p>${esc(x.notes)}</p>`:''}<div class="row">${btn('region',x.id,'Edit')}</div></article>`).join('')||empty('No regions yet.');
     $('notes').innerHTML=[...S.dmnotes].sort((a,b)=>n(a.at)-n(b.at)).map(x=>`<article class="card"><h3>${esc(x.title)}</h3><p>${esc(x.body)}</p><div class="row">${btn('note',x.id,'Edit')}</div></article>`).join('')||empty('No notes yet.');
   }
-  $('supplyBar').innerHTML=resources().map(x=>{
+  const mo=morale(),mt=admin?'button':'div';
+  $('supplyBar').innerHTML=`<${mt} class="sup ${mo<=3?'low':''}" title="Shared by the whole expedition. The Ledger shows what changed it." ${admin?`data-open="morale" aria-label="Adjust morale, ${mo} of 10"`:''}><span>Morale</span><b>${mo}</b><small>of 10, ${mood(mo).toLowerCase()}</small></${mt}>`+(resources().map(x=>{
     const q=stock(x.id),u=upkeep(x),w=u?Math.floor(q/u):0,low=q<=n(x.low)||(u&&q<u),
       note=u?(q<=0?'Run out':q<u?'Short this week':w+(w===1?' week left':' weeks left')):low?'Running low':x.unit,
       tag=admin?'button':'div';
-    return`<${tag} class="sup ${low?'low':''}" title="${esc(x.unit)}${u?', '+fmt(u)+' used a week':''}" ${admin?`data-open="store" data-id="${esc(x.id)}" aria-label="Edit ${esc(x.name)}, ${fmt(q)} in store"`:''}><span>${esc(x.name)}</span><b>${fmt(q)}</b><small>${esc(note)}</small></${tag}>`}).join('')+(S.explorators.length?`<${admin?'button':'div'} class="sup" ${admin?'data-open="remains" aria-label="Add or remove Pale remains, '+remains()+' in store"':''}><span>Pale remains</span><b>${remains()}</b><small>${nextLv()?nextLv()+' to spend for level '+(xLevel()+1):'Level '+xLevel()}</small></${admin?'button':'div'}>`:'')||'<span class="soft" style="padding:12px 0">No supplies listed yet.</span>';
+    return`<${tag} class="sup ${low?'low':''}" title="${esc(x.unit)}${u?', '+fmt(u)+' used a week':''}" ${admin?`data-open="store" data-id="${esc(x.id)}" aria-label="Edit ${esc(x.name)}, ${fmt(q)} in store"`:''}><span>${esc(x.name)}</span><b>${fmt(q)}</b><small>${esc(note)}</small></${tag}>`}).join('')+(S.explorators.length?`<${admin?'button':'div'} class="sup" ${admin?'data-open="remains" aria-label="Add or remove Pale remains, '+remains()+' in store"':''}><span>Pale remains</span><b>${remains()}</b><small>${nextLv()?nextLv()+' to spend for level '+(xLevel()+1):'Level '+xLevel()}</small></${admin?'button':'div'}>`:'')||'<span class="soft" style="padding:12px 14px">No supplies listed yet.</span>');
   $('groupList').innerHTML=S.groups.map(g=>`<article class="card"><h3><span class="flag" style="background:${color(g)}"></span>${esc(g.name)}</h3><p>${esc(g.doing||'No current objective.')}</p><p class="soft">${g.hex?'At '+label(g.hex)+(by('hexes',g.hex)?.name?', '+esc(by('hexes',g.hex).name):''):'Not on the map'}</p>${g.members?`<p class="soft">Members: ${esc(g.members)}</p>`:''}${g.meets?`<p class="soft">Plays: ${esc(g.meets)}</p>`:''}${admin?`<p class="soft">Group code: <b style="color:var(--ink);user-select:all">${esc(by('codes',g.id)?.code||'none yet')}</b></p>`:''}<div class="row">${btn('group',g.id,'Edit')}${btn('code',g.id,by('codes',g.id)?'New code':'Create code')}</div></article>`).join('')||empty('No groups yet. Add the first one.');
   const state=p=>built(p)?2:begun(p)?0:1;$('projectList').innerHTML=[...S.projects].sort((a,b)=>state(a)-state(b)||n(a.at)-n(b.at)||String(a.name).localeCompare(b.name)).map(p=>{
     const cost=Object.entries(p.cost||{}).filter(([,v])=>n(v)>0),done=cost.length>0&&cost.every(([r,v])=>given(p.id,r)>=n(v));
@@ -442,9 +441,6 @@ function draw(){
     for(let i=0;i<z;i++){const p=q=>{const t=2*Math.PI*q/z-Math.PI/2;return(42+38*Math.cos(t)).toFixed(1)+' '+(42+38*Math.sin(t)).toFixed(1)};a+=`<path d="M42 42L${p(i)}A38 38 0 0 1 ${p(i+1)}Z" fill="${i<f?'#ff7a59':'#150c18'}" stroke="#c9b5c6" stroke-width="1.5"/>`}
     const next=ev&&!full?ev-(Math.max(0,today()-n(c.start))%ev)+Math.max(0,n(c.start)-today()):0;
     return`<article class="card ${full?'full':''}"><div class="clock"><svg viewBox="0 0 84 84" role="img" aria-label="${f} of ${z} filled">${a}</svg><h3>${esc(c.name)}</h3></div><p>${esc(c.effect)}</p><p class="${full?'lead':'soft'}">${full?'It has happened':`${f} of ${z}. `+(ev?`Next step in ${next} week${next===1?'':'s'}`:'Moves only when someone moves it')}</p><div class="row">${btn('tick',c.id,'Move clock')}${btn('clock',c.id,'Edit')}</div></article>`}).join('')||empty('No known threats. Enjoy it.');
-  const m=morale();$('moraleBox').className=m<=3?'bad':'';
-  $('moraleBox').innerHTML=`<div class="row" style="align-items:baseline"><span id="mood">${m}</span><span class="soft">of 10, ${mood(m).toLowerCase()}</span></div><div class="pips">${[...Array(10)].map((_,i)=>`<i class="${i<m?'y':''}"></i>`).join('')}</div><p class="soft">${m<=3?'Low morale brings worse events.':'It rises and falls with what the groups achieve and lose. Running short of a weekly supply lowers it.'}</p>`;
-  const mv=byTime().filter(e=>n(e.morale)).reverse().slice(0,5);$('moved').innerHTML=mv.length?'<h3>What moved it lately</h3>'+mv.map(e=>`<div class="log"><span class="soft">Week ${n(e.day)}</span><div><b>${esc(gname(e.by))}</b>: ${esc(e.why)}</div><b>${e.morale>0?'+':'−'}${Math.abs(n(e.morale))}</b></div>`).join(''):'';
   drawWeek();drawEvents();drawX();drawNpcs();
   $('tree').innerHTML='<svg aria-hidden="true"></svg>'+TIERS.map(t=>`<div><h3 class="tier">Tier ${t}</h3>${S.techs.filter(x=>n(x.tier)===t).sort((a,b)=>n(a.at)-n(b.at)).map(x=>{
     const d=done(x),miss=wants(x).filter(w=>!done(w)),cost=Object.entries(x.cost||{}).filter(([,v])=>n(v)>0);
