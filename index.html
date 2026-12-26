@@ -605,9 +605,9 @@ const sites=()=>{const f=P().focus;return S.projects.filter(p=>!built(p)&&room(p
 // The most steps this week could bring, if every builder rolls well
 const mostSteps=()=>1+jobs().filter(j=>j.kind==='build'&&!shut(j)).reduce((a,j)=>a+put(j)*(haul(j)+(stance(j)==='careful'?0:jBonus(j))),0);
 const stepsOf=k=>k+(k===1?' step':' steps');
-// Weeks left: 1 step a week alone, or with every builder the job allows at a steady pace. Needs the materials to be there
+// Weeks a project still needs without any crews
 const weeksOf=k=>k+(k===1?' week':' weeks');
-const buildTime=p=>{const k=n(p.work)-raised(p),j=S.jobs.find(x=>x.kind==='build'),q=j?Math.ceil(k/(1+(n(j.max)?jMax(j):2)*(5*n(j.yield)+n(j.bonus))/6)-1e-9):k;return k<1?'Ready once paid for':weeksOf(k)+(raised(p)?' left':'')+(q<k?`, about ${q} with crews`:'')};
+const buildTime=p=>{const k=n(p.work)-raised(p);return k<1?'Ready once paid for':weeksOf(k)+(raised(p)?' left':'')};
 // Warns when steps could spill over to other projects, or be lost
 function spill(){
   const l=sites();if(!l.length)return S.projects.some(p=>begun(p)&&!built(p))?'Every project waits for materials, so nothing can rise this week.':'';
