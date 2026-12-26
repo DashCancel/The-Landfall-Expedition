@@ -43,16 +43,28 @@ nav>div>span{display:block;font-size:14px;color:var(--soft)}nav>div>div{display:
 #supplies .sup:first-child{border-left:0;padding-left:0}#supplies button.sup:hover{background:var(--panel)}#supplies button.sup:focus-visible{outline-offset:-3px}
 #supplies .sup span{font-size:15px;white-space:nowrap}#supplies .sup b{font:600 24px/1.1 Grenze,serif;text-align:right}#supplies .sup small{grid-column:1/-1;font-size:13px;color:var(--soft);white-space:nowrap}
 #supplies .low b,#supplies .low small{color:var(--hot)}
+
+/* Groups: a column on the right that stays put, or a line under the tabs when there is no room for one */
+:root{--side:0px}#side{width:min(100% - 32px,1208px);margin:0 auto 14px;display:flex;gap:6px 22px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:10px}
+#side h2{font-size:18px}#side .head{flex:none;gap:0 12px}#side h3{font-size:19px}#side p{font-size:15px}#side .txt{font-size:15px}#side .more{display:none}
+#groupList{display:flex;flex-wrap:wrap;gap:6px 28px}#groupList article{display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline}
+@media(max-width:620px){#side{display:block}#side .head{display:none}body.dm #side .head{display:flex}}
+@media(min-width:1440px){:root{--side:270px}body{padding-right:var(--side)}#supplies{margin-right:calc(-1*var(--side));padding-right:var(--side)}
+#side{position:fixed;top:60px;right:0;bottom:0;width:var(--side);margin:0;display:block;overflow-y:auto;background:var(--deep);border:0;border-left:1px solid var(--line);padding:22px 20px;z-index:4}
+#side h2{font-size:26px}#side h3{font-size:21px}#side p{font-size:16px}#side .more{display:block}
+#groupList{display:grid;gap:0;margin-top:10px}#groupList article{display:grid;gap:4px;padding:14px 0;border-top:1px solid var(--line)}}
+@media(min-width:1440px) and (max-width:1530px){nav>div{padding-inline:15px}nav>div>div{gap:14px}}
 </style>
 <div id="supplies" role="region" aria-label="Morale and common stores"><div class="wrap" id="supplyBar" tabindex="0"></div></div>
 <header class="wrap top">
   <div class="head"><h1 id="name">The Landfall Expedition</h1><div id="day">Week 1</div></div>
   <p id="pitch" class="soft" style="max-width:65ch;margin-top:6px">Several groups, one camp, one map.</p>
   <div class="head" style="margin-top:8px">
-    <nav aria-label="Pages"><div role="group" aria-label="The week"><span aria-hidden="true">The week</span><div><a href="#week">This week</a><a href="#reports">Reports</a><a href="#ledger">Ledger</a></div></div><div role="group" aria-label="The land"><span aria-hidden="true">The land</span><div><a href="#map">Map</a><a href="#dial">Pale Dial</a></div></div><div role="group" aria-label="The camp"><span aria-hidden="true">The camp</span><div><a href="#status">Status</a><a href="#projects">Projects</a><a href="#upgrades">Upgrades</a></div></div><div role="group" aria-label="The people"><span aria-hidden="true">The people</span><div><a href="#expeditioners">Expeditioners</a><a href="#npcs">NPCs</a></div></div><div role="group" aria-label="DM only" class="dmonly"><span aria-hidden="true">DM only</span><div><a href="#events">Events</a><a href="#dm">DM notes</a></div></div></nav>
+    <nav aria-label="Pages"><div role="group" aria-label="The week"><span aria-hidden="true">The week</span><div><a href="#week">This week</a><a href="#reports">Reports</a><a href="#ledger">Ledger</a></div></div><div role="group" aria-label="The land"><span aria-hidden="true">The land</span><div><a href="#map">Map</a><a href="#dial">Pale Dial</a></div></div><div role="group" aria-label="The camp"><span aria-hidden="true">The camp</span><div><a href="#threats">Threat clock</a><a href="#projects">Projects</a><a href="#upgrades">Upgrades</a></div></div><div role="group" aria-label="The people"><span aria-hidden="true">The people</span><div><a href="#expeditioners">Expeditioners</a><a href="#npcs">NPCs</a></div></div><div role="group" aria-label="DM only" class="dmonly"><span aria-hidden="true">DM only</span><div><a href="#events">Events</a><a href="#dm">DM notes</a></div></div></nav>
     <div class="row edit"><label for="me" class="soft">Acting as</label><select id="me"></select><button data-open="take">Take supplies</button><button data-open="bring">Bring back</button><button data-open="store">Add a supply</button><button data-open="camp">Settings</button><button id="peek">View as a player</button></div>
   </div>
 </header>
+<aside id="side" aria-label="Groups"><div class="head"><h2>Groups</h2><button class="edit txt" data-open="group">Add a group</button></div><div id="groupList"></div></aside>
 <div class="wrap"><div id="peeking" class="row" hidden style="background:var(--hot);color:#25100b;padding:8px 16px;border-radius:4px;margin-bottom:14px;justify-content:space-between"><b>This is what players see.</b><button id="unpeek" style="border-color:#25100b">Back to DM view</button></div><div id="msg" role="status">Opening the expedition records…</div></div>
 
 <style>
@@ -168,23 +180,17 @@ nav>div>span{display:block;font-size:14px;color:var(--soft)}nav>div>div{display:
 .need{display:grid;grid-template-columns:1fr auto;gap:0 10px}.need .bar{grid-column:1/-1;background:var(--bg)}
 </style>
 <style>
-#status>.wrap{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);gap:44px 32px;align-items:start}
-#status .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
-@media(max-width:900px){#status>.wrap{grid-template-columns:minmax(0,1fr)}}
 .life{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 48px;align-items:start}.life details{grid-column:1/-1}
 .clock{display:flex;gap:14px;align-items:center}.clock svg{flex:none;width:84px;height:84px}.full{outline:2px solid var(--hot)}
 
 details{border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:700;padding:10px 0}.ev{padding:10px 0;border-top:1px solid var(--line)}
-#tree{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 44px;margin-top:16px;align-items:start}#tree .card{padding:14px;font-size:16px}#tree .card h3{font-size:22px;overflow-wrap:break-word}#tree .tier{color:var(--soft)}@media(min-width:1272px){#tree{width:min(1720px,100vw - 48px);margin-left:50%;transform:translateX(-50%)}}
+#tree{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 44px;margin-top:16px;align-items:start}#tree .card{padding:14px;font-size:16px}#tree .card h3{font-size:22px;overflow-wrap:break-word}#tree .tier{color:var(--soft)}@media(min-width:1272px){#tree{width:min(1720px,100vw - 64px - var(--side));margin-left:50%;transform:translateX(-50%)}}
 #tree>div{display:grid;gap:16px;position:relative}#tree>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .tech.done{background:var(--ink);color:#25152a}.tech.done .soft{color:#5c4463}.tech.done button{border-color:#5c4463}.tech.shut{background:var(--bg);border:1px dashed var(--line)}
 @media(max-width:900px){.life{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1240px){#tree{grid-template-columns:minmax(0,1fr);gap:28px}#tree>div{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}#tree .tier{grid-column:1/-1}#tree>svg{display:none}}
 </style>
-<section id="status" class="page band" hidden><div class="wrap">
-<div id="threats"><div class="head"><h2>Threat clocks</h2><button class="edit" data-open="clock">Add a threat</button></div><div id="clocks" class="grid"></div></div>
-<div id="groups"><div class="head"><h2>Groups</h2><button class="edit" data-open="group">Add a group</button></div><div id="groupList" class="grid"></div></div>
-</div></section>
+<section id="threats" class="page band" hidden><div class="wrap"><div class="head"><h2>Threat clocks</h2><button class="edit" data-open="clock">Add a threat</button></div><div id="clocks" class="grid"></div></div></section>
 <section id="projects" class="page band" hidden><div class="wrap"><div class="head"><h2>Camp projects</h2><button class="edit" data-open="project">Propose a project</button></div><div id="projectList" class="grid"></div></div></section>
 
 <section id="upgrades" class="page band" hidden><div class="wrap"><div class="head"><h2>Camp upgrades</h2><button class="edit" data-open="tech">Add an upgrade</button></div><div id="tree"></div></div></section>
@@ -322,12 +328,12 @@ const empty=t=>`<p class="soft" style="padding-block:14px">${t}</p>`;
 function intro(){if(ready.has('all'))say('')}
 function asDM(on){admin=on;document.body.classList.toggle('dm',on);draw();route();intro()}
 function route(){
-  let p=location.hash.slice(1);if(p==='explorators')p='expeditioners';const part=['threats','morale','groups'].includes(p)&&p;if(part)p='status'; // older links
+  let p=location.hash.slice(1);if(p==='explorators')p='expeditioners';if(['status','morale','groups'].includes(p))p='threats'; // older links
   const ps=[...document.querySelectorAll('.page')];
   if(!ps.some(x=>x.id===p)||(!admin&&$(p).classList.contains('dmonly')))p='week';
   ps.forEach(x=>x.hidden=x.id!==p);$('pitch').hidden=p!=='week';
   document.querySelectorAll('nav a').forEach(a=>{const on=a.hash==='#'+p;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(on){const v=a.closest('nav');v.scrollLeft+=a.getBoundingClientRect().left-v.getBoundingClientRect().left-60}});
-  scrollTo(0,0);if(part==='groups')$(part).scrollIntoView();
+  scrollTo(0,0);
 }
 addEventListener('hashchange',route);
 
@@ -444,7 +450,7 @@ function draw(){
       note=u?(q<=0?'Run out':q<u?'Short this week':w+(w===1?' week left':' weeks left')):low?'Running low':x.unit,
       tag=admin?'button':'div';
     return`<${tag} class="sup ${low?'low':''}" title="${esc(x.unit)}${u?', '+fmt(u)+' used a week':''}" ${admin?`data-open="store" data-id="${esc(x.id)}" aria-label="Edit ${esc(x.name)}, ${fmt(q)} in store"`:''}><span>${esc(x.name)}</span><b>${fmt(q)}</b><small>${esc(note)}</small></${tag}>`}).join('')+(S.explorators.length?`<${admin?'button':'div'} class="sup" ${admin?'data-open="remains" aria-label="Add or remove Pale remains, '+remains()+' in store"':''}><span>Pale remains</span><b>${remains()}</b><small>${nextLv()?nextLv()+' to spend for level '+(xLevel()+1):'Level '+xLevel()}</small></${admin?'button':'div'}>`:'')||'<span class="soft" style="padding:12px 14px">No supplies listed yet.</span>');
-  $('groupList').innerHTML=S.groups.map(g=>`<article class="card"><h3><span class="flag" style="background:${color(g)}"></span>${esc(g.name)}</h3><p>${esc(g.doing||'No current objective.')}</p><p class="soft">${g.hex?'At '+label(g.hex)+(by('hexes',g.hex)?.name?', '+esc(by('hexes',g.hex).name):''):'Not on the map'}</p>${g.members?`<p class="soft">Members: ${esc(g.members)}</p>`:''}${g.meets?`<p class="soft">Plays: ${esc(g.meets)}</p>`:''}${admin?`<p class="soft">Group code: <b style="color:var(--ink);user-select:all">${esc(by('codes',g.id)?.code||'none yet')}</b></p>`:''}<div class="row">${btn('group',g.id,'Edit')}${btn('code',g.id,by('codes',g.id)?'New code':'Create code')}</div></article>`).join('')||empty('No groups yet. Add the first one.');
+  $('groupList').innerHTML=S.groups.map(g=>`<article><h3><span class="flag" style="background:${color(g)}"></span>${esc(g.name)}</h3><p>${g.hex?'At '+label(g.hex)+(by('hexes',g.hex)?.name?', '+esc(by('hexes',g.hex).name):''):'Not on the map'}</p>${g.doing?`<p class="soft">${esc(g.doing)}</p>`:''}${g.members?`<p class="soft more">Members: ${esc(g.members)}</p>`:''}${g.meets?`<p class="soft more">Plays: ${esc(g.meets)}</p>`:''}${admin?`<p class="soft">Code: <b style="color:var(--ink);user-select:all">${esc(by('codes',g.id)?.code||'none yet')}</b></p><div class="row">${btn('group',g.id,'Edit','txt')}${btn('code',g.id,by('codes',g.id)?'New code':'Create code','txt')}</div>`:''}</article>`).join('')||'<p class="soft">No groups yet.</p>';
   const state=p=>built(p)?2:begun(p)?0:1;$('projectList').innerHTML=[...S.projects].sort((a,b)=>state(a)-state(b)||n(a.at)-n(b.at)||String(a.name).localeCompare(b.name)).map(p=>{
     const cost=Object.entries(p.cost||{}).filter(([,v])=>n(v)>0),done=cost.length>0&&cost.every(([r,v])=>given(p.id,r)>=n(v));
     return`<article class="card"><h3>${esc(p.name)}</h3>${gearText(p)}<p class="soft tale">${esc(p.effect)}</p>${done?'<p class="lead">Finished</p>':'<div class="costs">'+cost.map(([r,v])=>`<div class="need"><span>${esc(by('resources',r)?.name||'Removed supply')}</span><span>${fmt(given(p.id,r))} of ${fmt(n(v))}</span><div class="bar" role="progressbar" aria-label="${esc(by('resources',r)?.name||'Removed supply')}" aria-valuemin="0" aria-valuemax="${n(v)}" aria-valuenow="${Math.max(0,Math.min(n(v),given(p.id,r)))}"><i style="width:${Math.max(0,Math.min(100,given(p.id,r)/n(v)*100))}%"></i></div></div>`).join('')+'</div>'}<div class="row">${done?'':btn('give',p.id,'Contribute','go')}${btn('project',p.id,'Edit')}</div></article>`}).join('')||empty('No projects proposed.');
