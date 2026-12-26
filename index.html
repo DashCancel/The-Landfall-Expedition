@@ -62,7 +62,7 @@ nav>div>span{display:block;font-size:14px;color:var(--soft)}nav>div>div{display:
 .plan{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(370px,1fr);gap:28px 32px;align-items:start}.plan aside{background:var(--panel);border-radius:4px;padding:20px 22px;position:sticky;top:76px}#week .plan h3{margin-top:0}#week .plan #wNight h3{margin-top:24px}
 #planState{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-block:10px 14px}
 .job{display:grid;grid-template-columns:minmax(0,1fr) auto 262px;gap:6px 22px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
-.job.none .what b{color:var(--soft)}.job.shut{opacity:.6}.job .what>b{font-size:19px}.job .step{flex-wrap:nowrap}.job .step [data-d]{width:42px;min-height:42px;padding:0;font-size:22px}.job .step b{font:600 30px/1 Grenze,serif;min-width:34px;text-align:center}
+.job.none .what b{color:var(--soft)}.job.shut{opacity:.6}.job .what>b{font-size:19px}.job .step{flex-wrap:nowrap}.job button{touch-action:manipulation;user-select:none;-webkit-user-select:none}.job button:disabled{opacity:.3;cursor:not-allowed}.job .step [data-d]{width:42px;min-height:42px;padding:0;font-size:22px}.job .step b{font:600 30px/1 Grenze,serif;min-width:34px;text-align:center}
 .job .pace{display:flex}.job .pace button{flex:1 1 auto;padding:6px 10px;min-height:42px;font-size:15px;border-radius:0;margin-left:-1px;white-space:nowrap}.job .pace button:first-child{border-radius:4px 0 0 4px;margin:0}.job .pace button:last-child{border-radius:0 4px 4px 0}
 .job [aria-pressed=true]{background:var(--ink);color:#25152a;border-color:var(--ink)}
 .rules{margin-top:34px}.rules :is(ul,p){max-width:68ch}.rules ul{padding-left:20px;margin-block:6px}.rules li{margin-block:5px}.rules h4{margin:18px 0 2px}.rules table{border-collapse:collapse;margin-block:8px}.rules :is(th,td){text-align:left;padding:7px 22px 7px 0;border-bottom:1px solid var(--line)}
@@ -277,7 +277,7 @@ dialog::backdrop{background:#0b050dcc}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script src="config.js?v=91bdb21d"></script>
-<script src="platform.js?v=f03c1c86"></script>
+<script src="platform.js?v=aabe448f"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -496,11 +496,17 @@ const STANCE={careful:'Careful',steady:'Steady',push:'Push hard'};
 const jobs=()=>[...S.jobs].sort((a,b)=>n(a.order)-n(b.order));
 // Crew changes wait here for a moment while they are sent, one job at a time, so people can plan together
 let pend={};const crewTimer={};
+// Never redraw the week under a finger: the button being pressed would be replaced and the click lost
+let holding=false,redraw=false;
+const letGo=()=>{holding=false;if(redraw){redraw=false;drawWeek()}};
+$('week').addEventListener('pointerdown',()=>{holding=true});
+for(const t of['pointerup','pointercancel'])addEventListener(t,()=>{if(holding)setTimeout(letGo,80)});
+addEventListener('blur',letGo);
 const P=()=>{const w=by('expedition','week')||{};return{jobs:{...w.jobs,...pend},events:w.events||[],locked:!!w.locked}};
 const saveWeek=part=>db.doc('expedition/week')[by('expedition','week')?'update':'set'](part);
 function setCrew(j,x){
-  pend[j.id]=x;drawWeek();clearTimeout(crewTimer[j.id]);
-  crewTimer[j.id]=setTimeout(async()=>{try{await window.claude.setCrew(j.id,x.n,x.s);say('')}catch(e){say(e.message)}finally{if(pend[j.id]===x){delete pend[j.id];drawWeek()}}},350);
+  pend[j.id]=x;holding=false;drawWeek();clearTimeout(crewTimer[j.id]);
+  crewTimer[j.id]=setTimeout(async()=>{try{await window.claude.setCrew(j.id,x.n,x.s);if($('msg').textContent)say('');x.sent=true;drawWeek();setTimeout(()=>{if(pend[j.id]===x){delete pend[j.id];drawWeek()}},1500)}catch(e){if(pend[j.id]===x)delete pend[j.id];say(e.message);drawWeek()}},350);
 }
 const addMap=(a,b)=>{const o={...a};for(const k in b||{})o[k]=n(o[k])+n(b[k]);return o};
 const flat=e=>{const o=e.options?.[e.pick];if(!o)return e;const jobs={...e.jobs};for(const k in o.jobs||{})jobs[k]={closed:!!(jobs[k]?.closed||o.jobs[k].closed),add:n(jobs[k]?.add)+n(o.jobs[k].add)};return{...e,morale:n(e.morale)+n(o.morale),crew:n(e.crew)+n(o.crew),crews:n(e.crews)+n(o.crews),night:n(e.night)+n(o.night),changes:addMap(e.changes,o.changes),ticks:addMap(e.ticks,o.ticks),jobs}};
@@ -635,11 +641,12 @@ function drawEvents(){
   if(keep)[...$('evRows').querySelectorAll('button')].find(b=>(b.dataset.id||b.dataset.off)===keep[0]&&(b.dataset.open||'off')===keep[1])?.focus({preventScroll:true});
 }
 function drawWeek(){
+  if(holding){redraw=true;return}
   const p=P(),c=crews(),tot=inCamp(),used=setCrews(),keep=document.activeElement?.dataset?.key;
   $('wEvents').innerHTML=p.events.map((e,i)=>`<article class="card"><h3 style="margin:0">${esc(e.name)}</h3><p style="white-space:pre-wrap">${esc(e.text)}</p>${evText(e)?`<p class="soft"><b>${esc(evText(e))}</b></p>`:''}${e.options?.length?`<div class="opts">${e.options.map((o,k)=>`<div class="${e.pick===k?'on':e.pick==null?'':'off'}"><b>${esc(o.label)}</b><br><span class="soft">${esc(evText(o))||'No effect on the week'}</span></div>`).join('')}</div><p><b>${e.pick==null?'The camp must decide.':'Decided.'}</b></p>`:''}<div class="row">${e.options?.length?btn('choose',i,e.pick==null?'Record the choice':'Change the choice','go'):''}${btn('unevent',i,'Remove')}</div></article>`).join('')||empty('Nothing unusual has happened this week. Yet.');
-  const lock=p.locked,over=used-c.n,und=undecided(),wait=Object.keys(pend).length>0;
+  const lock=p.locked,over=used-c.n,und=undecided(),wait=Object.values(pend).some(x=>!x.sent);
   $('wCrews').innerHTML=`<div class="head"><h3>Crews</h3><b style="font:600 30px/1 Grenze,serif" class="${over>0?'lead':''}">${used} of ${c.n} at work</b></div>${c.why.length?`<p class="soft" style="margin-top:6px">${cr(tot)} in camp. ${esc(c.why.join('. '))}.</p>`:''}
-    <div id="planState">${admin?(lock?`<button class="go" data-open="endweek" id="rollWeek" ${over>0||und.length?'disabled':''}>Roll the week</button><button data-lock="0">Unlock the plan</button>`:`<button class="go" data-lock="1" ${over>0||!S.jobs.length||wait?'disabled':''}>Lock the plan</button>`):''}<span class="${over>0||(admin&&und.length)?'lead':'soft'}">${over>0?`Take ${cr(over)} off first.`:admin&&und.length?'Decide first: '+esc(und.map(e=>e.name).join(', '))+'.':lock?(admin?'Locked. Nobody can move crews.':'<b>Locked.</b> The DM has closed the plan for this week.'):`${used<c.n?`${cr(c.n-used)} ${c.n-used===1?'has':'have'} no job. `:''}Anyone can move crews until the DM locks the plan.`}</span></div>`;
+    <div id="planState">${admin?(lock?`<button class="go" data-open="endweek" id="rollWeek" ${over>0||und.length?'disabled':''}>Roll the week</button><button data-lock="0">Unlock the plan</button>`:`<button class="go" data-lock="1" ${over>0||!S.jobs.length||wait?'disabled':''}>Lock the plan</button>`):''}<span class="${over>0||(admin&&und.length)?'lead':'soft'}">${over>0?`Take ${cr(over)} off first.`:admin&&und.length?'Decide first: '+esc(und.map(e=>e.name).join(', '))+'.':lock?(admin?'Locked. Nobody can move crews.':'<b>Locked.</b> The DM has closed the plan for this week.'):`${used<c.n?`${cr(c.n-used)} ${c.n-used===1?'has':'have'} no job. `:'Every crew is at work, so take one off a job to move it. '}Anyone can move crews until the DM locks the plan.`}</span></div>`;
   $('wJobs').innerHTML=jobs().map(j=>{const k=put(j),cl=shut(j),h=haul(j),rn=by('resources',j.res)?.name||'',full=jMax(j)&&k>=jMax(j),a=esc(j.id),wr=wear(j);
     const info=cl?'<span class="lead">Closed this week</span>':j.kind==='work'?`<b>${fmt(h)} ${esc(rn)}</b> per crew${jBonus(j)?', bonus '+fmt(jBonus(j)):''}${n(j.max)?`, max ${jMax(j)}`:''}`:j.kind==='watch'?'Each stops one attack and keeps one crew safe':restNeed()+' or more raise morale by 1';
     return`<div class="job ${cl?'shut':''} ${k?'':'none'}"><div class="what"><b>${esc(j.name)}</b> ${btn('job',j.id,'Edit','txt')}<br><span class="soft">${info}</span>${!cl&&n(j.strain)?`<br><span class="${wr||k>=jStrain(j)?'lead':'soft'}" style="font-size:15px">${wr?`Worn out, step ${wr} of 3: ${fmt(wr*n(j.drop))} less per crew`:`${jStrain(j)} or more crews wear it out`}</span>`:''}</div>

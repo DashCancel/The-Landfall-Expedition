@@ -10,8 +10,10 @@
     metadata: { fromCache: false },
     docs: [...rows(c)].map(([id, d]) => ({ id, exists: true, data: () => d }))
   }));
+  // When each record last changed here, so a slow reload never puts back something older
+  let tick = 0; const touched = new Map(), touch = (c, id) => touched.set(c + "/" + id, ++tick);
   async function fetchAll(first) {
-    const all = [], size = 1000;
+    const all = [], size = 1000, began = tick;
     for (let from = 0; ; from += size) {
       const { data, error } = await sb.from("records").select("collection,id,data").order("collection").order("id").range(from, from + size - 1);
       if (error) fail(error);
@@ -19,8 +21,10 @@
       if (data.length < size) break;
     }
     const before = first ? [] : [...cache.keys()];
+    const newer = [...touched].filter(([, t]) => t > began).map(([k]) => { const [c, id] = k.split("/"); return [c, id, cache.get(c)?.get(id)]; });
     cache.clear();
     all.forEach(r => rows(r.collection).set(r.id, r.data));
+    newer.forEach(([c, id, d]) => d === undefined ? rows(c).delete(id) : rows(c).set(id, d));
     new Set([...listeners.keys(), ...before]).forEach(emit);
   }
   let started, loaded = false;
@@ -29,6 +33,7 @@
     sb.channel("records").on("postgres_changes", { event: "*", schema: "public", table: "records" }, p => {
       const r = p.eventType === "DELETE" ? p.old : p.new;
       if (!r?.collection) return;
+      touch(r.collection, r.id);
       p.eventType === "DELETE" ? rows(r.collection).delete(r.id) : rows(r.collection).set(r.id, r.data);
       emit(r.collection);
     }).subscribe(s => { if (s === "SUBSCRIBED") { if (joined) fetchAll().catch(() => {}); joined = true; } });
@@ -43,7 +48,7 @@
     const put = async data => {
       const { error } = await sb.from("records").upsert({ collection: c, id, data, updated_at: new Date().toISOString() });
       if (error) fail(error);
-      rows(c).set(id, JSON.parse(JSON.stringify(data))); emit(c);
+      rows(c).set(id, JSON.parse(JSON.stringify(data))); touch(c, id); emit(c);
     };
     return {
       set: put,
@@ -57,7 +62,7 @@
         const { data, error } = await sb.from("records").delete().eq("collection", c).eq("id", id).select("id");
         if (error) fail(error);
         if (!data.length && rows(c).has(id)) throw { code: "invalid_argument", message: "refused" };
-        rows(c).delete(id); emit(c);
+        rows(c).delete(id); touch(c, id); emit(c);
       }
     };
   };
@@ -93,7 +98,7 @@
         await fetchAll().catch(() => {});
         throw Error(({ locked: "The DM has just locked the plan, so that change was not saved.", gone: "The DM has removed that job." })[error.message] || "That change was not saved. Check your connection and try again.");
       }
-      rows("expedition").set("week", data); emit("expedition");
+      rows("expedition").set("week", data); touch("expedition", "week"); emit("expedition");
     } };
 
   addEventListener("DOMContentLoaded", async () => {
