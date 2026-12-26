@@ -427,7 +427,7 @@ function draw(){
     $('notes').innerHTML=[...S.dmnotes].sort((a,b)=>n(a.at)-n(b.at)).map(x=>`<article class="card"><h3>${esc(x.title)}</h3><p>${esc(x.body)}</p><div class="row">${btn('note',x.id,'Edit')}</div></article>`).join('')||empty('No notes yet.');
   }
   const mo=morale(),mt=admin?'button':'div';
-  $('supplyBar').innerHTML=`<${mt} class="sup ${mo<=3?'low':''}" title="Shared by the whole expedition. The Ledger shows what changed it." ${admin?`data-open="morale" aria-label="Adjust morale, ${mo} of 10"`:''}><span>Morale</span><b>${mo}</b><small>of 10, ${mood(mo).toLowerCase()}</small></${mt}>`+(resources().map(x=>{
+  $('supplyBar').innerHTML=`<${mt} class="sup ${mo<=3?'low':''}" title="Shared by the whole expedition. The Ledger shows what changed it." ${admin?`data-open="morale" aria-label="Adjust morale, ${mo} of 10"`:''}><span>Morale</span><b>${mo}/10</b></${mt}>`+(resources().map(x=>{
     const q=stock(x.id),u=upkeep(x),w=u?Math.floor(q/u):0,low=q<=n(x.low)||(u&&q<u),
       note=u?(q<=0?'Run out':q<u?'Short this week':w+(w===1?' week left':' weeks left')):low?'Running low':x.unit,
       tag=admin?'button':'div';
