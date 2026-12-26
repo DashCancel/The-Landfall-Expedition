@@ -43,18 +43,6 @@ nav>div>span{display:block;font-size:14px;color:var(--soft)}nav>div>div{display:
 #supplies .sup:first-child{border-left:0;padding-left:0}#supplies button.sup:hover{background:var(--panel)}#supplies button.sup:focus-visible{outline-offset:-3px}
 #supplies .sup span{font-size:15px;white-space:nowrap}#supplies .sup b{font:600 24px/1.1 Grenze,serif;text-align:right}#supplies .sup small{grid-column:1/-1;font-size:13px;color:var(--soft);white-space:nowrap}
 #supplies .low b,#supplies .low small{color:var(--hot)}
-
-/* Groups: a column on the right that stays put, or a line under the tabs when there is no room for one */
-:root{--side:0px}#side{width:min(100% - 32px,1208px);margin:0 auto 14px;display:flex;gap:6px 22px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:10px}
-#side h2{font-size:18px}#side .head{flex:none;gap:0 12px}#side h3{font-size:19px}#side p{font-size:15px}#side .txt{font-size:15px}#side .more{display:none}
-#groupList{display:flex;flex-wrap:wrap;gap:6px 28px}#groupList article{display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline}
-@media(max-width:620px){#side{display:block}#side .head{display:none}body.dm #side .head{display:flex}}
-@media(min-width:1440px){:root{--side:clamp(212px,(100vw - 1256px)/2,300px)}.wrap{max-width:min(1240px,100% - 2*var(--side))}#supplies .wrap{max-width:1240px}
-#side{position:fixed;top:60px;right:0;bottom:0;width:var(--side);margin:0;display:block;overflow-y:auto;background:var(--deep);border:0;border-left:1px solid var(--line);padding:22px 16px;z-index:4}
-#side h2{font-size:26px}#side h3{font-size:21px}#side p{font-size:16px}#side .more{display:block}
-#groupList{display:grid;gap:0;margin-top:10px}#groupList article{display:grid;gap:4px;padding:14px 0;border-top:1px solid var(--line)}}
-@media(min-width:1440px) and (max-width:1690px){nav>div{padding-inline:12px}nav>div>div{gap:12px}nav a{font-size:16px}#sea svg{min-width:0!important}.mapgrid{gap:20px}}
-@media(min-width:1440px) and (max-width:1500px){nav>div{padding-inline:9px}nav>div>div{gap:10px}#week .plan{grid-template-columns:minmax(0,1fr)}#week .plan aside{position:static}}
 </style>
 <div id="supplies" role="region" aria-label="Morale and common stores"><div class="wrap" id="supplyBar" tabindex="0"></div></div>
 <header class="wrap top">
@@ -65,7 +53,6 @@ nav>div>span{display:block;font-size:14px;color:var(--soft)}nav>div>div{display:
     <div class="row edit"><label for="me" class="soft">Acting as</label><select id="me"></select><button data-open="take">Take supplies</button><button data-open="bring">Bring back</button><button data-open="store">Add a supply</button><button data-open="camp">Settings</button><button id="peek">View as a player</button></div>
   </div>
 </header>
-<aside id="side" aria-label="Groups"><div class="head"><h2>Groups</h2><button class="edit txt" data-open="group">Add a group</button></div><div id="groupList"></div></aside>
 <div class="wrap"><div id="peeking" class="row" hidden style="background:var(--hot);color:#25100b;padding:8px 16px;border-radius:4px;margin-bottom:14px;justify-content:space-between"><b>This is what players see.</b><button id="unpeek" style="border-color:#25100b">Back to DM view</button></div><div id="msg" role="status">Opening the expedition records…</div></div>
 
 <style>
@@ -147,6 +134,7 @@ nav>div>span{display:block;font-size:14px;color:var(--soft)}nav>div>div{display:
 <style>
 #map{background:var(--deep);padding-block:18px 26px}
 #travel{margin-top:44px}#travel h2{margin-bottom:12px}#travel details>div{padding-bottom:18px}#travel :is(p,ul,ol){max-width:68ch}#travel p{margin-block:8px}#travel :is(ul,ol){padding-left:22px;margin-block:8px}#travel li{margin-block:5px}#travel h4{margin:20px 0 4px}#travel .scroll{overflow-x:auto;max-width:100%}#travel table{border-collapse:collapse;margin-block:10px 14px}#travel{min-width:0}#travel summary{overflow-wrap:anywhere}#travel :is(th,td){text-align:left;vertical-align:top;padding:9px 22px 9px 0;border-bottom:1px solid var(--line)}
+.mapside{display:grid;gap:26px}#groups article{padding:12px 0;border-top:1px solid var(--line);display:grid;gap:3px}#groups .head{margin-bottom:8px}#groups h4{margin:0;font:600 21px/1.2 Grenze,serif}#groups .gname{all:unset;cursor:pointer}#groups .gname:hover{text-decoration:underline;text-underline-offset:4px}#groups .gname:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .mapgrid{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(280px,1fr);gap:28px;align-items:start}
 #mapKey{margin-top:12px}.keys,.marks{display:flex;flex-wrap:wrap;gap:8px 22px}.keys span,.marks span{display:inline-flex;align-items:center;gap:8px}.marks{margin-block:10px;font-weight:700}#mapKey summary{cursor:pointer;padding-block:10px}#mapKey h4{margin:12px 0 6px;color:var(--ink)}
 #sea{overflow-x:auto}#sea svg{display:block;width:100%;min-width:720px;height:auto}
@@ -154,7 +142,7 @@ nav>div>span{display:block;font-size:14px;color:var(--soft)}nav>div>div{display:
 .hex:hover .f,.hex:focus .f,.hex.on .f{stroke:var(--ink);stroke-width:3}
 .hex text{font:500 9px "Alegreya Sans",sans-serif;fill:#80688a;text-anchor:middle;pointer-events:none}
 .hex.known text{fill:#170d1a;font-weight:700}
-#place{position:sticky;top:84px;background:var(--panel);border-radius:4px;padding:18px;min-height:92px}#place .row{margin-top:8px}@media(max-width:900px){#place{position:static}}
+#place{background:var(--panel);border-radius:4px;padding:18px;min-height:92px}#place .row{margin-top:8px}@media(max-width:900px){#place{position:static}}
 .bar{height:7px;background:var(--panel);margin-block:6px 4px}.bar i{display:block;height:100%;background:var(--ink)}
 .low b{color:var(--hot)}.low .bar i{background:var(--hot)}
 @media(max-width:900px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
@@ -166,7 +154,8 @@ nav>div>span{display:block;font-size:14px;color:var(--soft)}nav>div>div{display:
     <div id="mapKey" class="soft"></div>
     <div id="regionCtl" class="dmonly" style="margin-top:14px"></div>
   </div>
-  <div id="place"></div>
+  <div class="mapside"><div id="place"></div>
+  <div id="groups"><div class="head"><h3>Groups</h3><button class="edit txt" data-open="group">Add a group</button></div><div id="groupList"></div></div></div>
 </div><div class="wrap" id="travel"><h2>Travel rules</h2><div id="travelRules"><p class="soft">Loading the rules…</p></div></div>
 </section>
 
@@ -185,7 +174,7 @@ nav>div>span{display:block;font-size:14px;color:var(--soft)}nav>div>div{display:
 .clock{display:flex;gap:14px;align-items:center}.clock svg{flex:none;width:84px;height:84px}.full{outline:2px solid var(--hot)}
 
 details{border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:700;padding:10px 0}.ev{padding:10px 0;border-top:1px solid var(--line)}
-#tree{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 44px;margin-top:16px;align-items:start}#tree .card{padding:14px;font-size:16px}#tree .card h3{font-size:22px;overflow-wrap:break-word}#tree .tier{color:var(--soft)}@media(min-width:1272px){#tree{width:min(1720px,100vw - 64px - 2*var(--side));margin-left:50%;transform:translateX(-50%)}}
+#tree{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 44px;margin-top:16px;align-items:start}#tree .card{padding:14px;font-size:16px}#tree .card h3{font-size:22px;overflow-wrap:break-word}#tree .tier{color:var(--soft)}@media(min-width:1272px){#tree{width:min(1720px,100vw - 48px);margin-left:50%;transform:translateX(-50%)}}
 #tree>div{display:grid;gap:16px;position:relative}#tree>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .tech.done{background:var(--ink);color:#25152a}.tech.done .soft{color:#5c4463}.tech.done button{border-color:#5c4463}.tech.shut{background:var(--bg);border:1px dashed var(--line)}
 @media(max-width:900px){.life{grid-template-columns:minmax(0,1fr)}}
@@ -329,7 +318,7 @@ const empty=t=>`<p class="soft" style="padding-block:14px">${t}</p>`;
 function intro(){if(ready.has('all'))say('')}
 function asDM(on){admin=on;document.body.classList.toggle('dm',on);draw();route();intro()}
 function route(){
-  let p=location.hash.slice(1);if(p==='explorators')p='expeditioners';if(['status','morale','groups'].includes(p))p='threats'; // older links
+  let p=location.hash.slice(1);if(p==='explorators')p='expeditioners';if(p==='groups')p='map';if(['status','morale'].includes(p))p='threats'; // older links
   const ps=[...document.querySelectorAll('.page')];
   if(!ps.some(x=>x.id===p)||(!admin&&$(p).classList.contains('dmonly')))p='week';
   ps.forEach(x=>x.hidden=x.id!==p);$('pitch').hidden=p!=='week';
@@ -451,7 +440,7 @@ function draw(){
       note=u?(q<=0?'Run out':q<u?'Short this week':w+(w===1?' week left':' weeks left')):low?'Running low':x.unit,
       tag=admin?'button':'div';
     return`<${tag} class="sup ${low?'low':''}" title="${esc(x.unit)}${u?', '+fmt(u)+' used a week':''}" ${admin?`data-open="store" data-id="${esc(x.id)}" aria-label="Edit ${esc(x.name)}, ${fmt(q)} in store"`:''}><span>${esc(x.name)}</span><b>${fmt(q)}</b><small>${esc(note)}</small></${tag}>`}).join('')+(S.explorators.length?`<${admin?'button':'div'} class="sup" ${admin?'data-open="remains" aria-label="Add or remove Pale remains, '+remains()+' in store"':''}><span>Pale remains</span><b>${remains()}</b><small>${nextLv()?nextLv()+' to spend for level '+(xLevel()+1):'Level '+xLevel()}</small></${admin?'button':'div'}>`:'')||'<span class="soft" style="padding:12px 14px">No supplies listed yet.</span>');
-  $('groupList').innerHTML=S.groups.map(g=>`<article><h3><span class="flag" style="background:${color(g)}"></span>${esc(g.name)}</h3><p>${g.hex?'At '+label(g.hex)+(by('hexes',g.hex)?.name?', '+esc(by('hexes',g.hex).name):''):'Not on the map'}</p>${g.doing?`<p class="soft">${esc(g.doing)}</p>`:''}${g.members?`<p class="soft more">Members: ${esc(g.members)}</p>`:''}${g.meets?`<p class="soft more">Plays: ${esc(g.meets)}</p>`:''}${admin?`<p class="soft">Code: <b style="color:var(--ink);user-select:all">${esc(by('codes',g.id)?.code||'none yet')}</b></p><div class="row">${btn('group',g.id,'Edit','txt')}${btn('code',g.id,by('codes',g.id)?'New code':'Create code','txt')}</div>`:''}</article>`).join('')||'<p class="soft">No groups yet.</p>';
+  $('groupList').innerHTML=S.groups.map(g=>`<article><h4>${g.hex?`<button class="gname" data-find="${esc(g.hex)}" title="Show on the map">`:''}<span class="flag" style="background:${color(g)}"></span>${esc(g.name)}${g.hex?'</button>':''}</h4><p>${g.hex?'At '+label(g.hex)+(by('hexes',g.hex)?.name?', '+esc(by('hexes',g.hex).name):''):'Not on the map'}</p>${g.doing?`<p class="soft">${esc(g.doing)}</p>`:''}${g.members?`<p class="soft">Members: ${esc(g.members)}</p>`:''}${g.meets?`<p class="soft">Plays: ${esc(g.meets)}</p>`:''}${admin?`<p class="soft">Code: <b style="color:var(--ink);user-select:all">${esc(by('codes',g.id)?.code||'none yet')}</b></p><div class="row">${btn('group',g.id,'Edit','txt')}${btn('code',g.id,by('codes',g.id)?'New code':'Create code','txt')}</div>`:''}</article>`).join('')||'<p class="soft">No groups yet.</p>';
   const state=p=>built(p)?2:begun(p)?0:1;$('projectList').innerHTML=[...S.projects].sort((a,b)=>state(a)-state(b)||n(a.at)-n(b.at)||String(a.name).localeCompare(b.name)).map(p=>{
     const cost=Object.entries(p.cost||{}).filter(([,v])=>n(v)>0),done=cost.length>0&&cost.every(([r,v])=>given(p.id,r)>=n(v));
     return`<article class="card"><h3>${esc(p.name)}</h3>${gearText(p)}<p class="soft tale">${esc(p.effect)}</p>${done?'<p class="lead">Finished</p>':'<div class="costs">'+cost.map(([r,v])=>`<div class="need"><span>${esc(by('resources',r)?.name||'Removed supply')}</span><span>${fmt(given(p.id,r))} of ${fmt(n(v))}</span><div class="bar" role="progressbar" aria-label="${esc(by('resources',r)?.name||'Removed supply')}" aria-valuemin="0" aria-valuemax="${n(v)}" aria-valuenow="${Math.max(0,Math.min(n(v),given(p.id,r)))}"><i style="width:${Math.max(0,Math.min(100,given(p.id,r)/n(v)*100))}%"></i></div></div>`).join('')+'</div>'}<div class="row">${done?'':btn('give',p.id,'Contribute','go')}${btn('project',p.id,'Edit')}</div></article>`}).join('')||empty('No projects proposed.');
@@ -815,7 +804,8 @@ document.addEventListener('click',e=>{
   const of=e.target.closest('[data-off]');if(of&&admin&&db){const x=by('events',of.dataset.off);if(x){say('');db.doc('events/'+x.id).update(out(x)?{off:false,back:Date.now()}:{off:true}).catch(()=>say('The change was not saved. Check your connection and try again.'))}}
   const jb=e.target.closest('[data-job]');if(jb&&db&&!P().locked){const j=by('jobs',jb.dataset.job);if(j)setCrew(j,{n:Math.max(0,put(j)+n(jb.dataset.d)),s:jb.dataset.s||stance(j)})}
   const lk=e.target.closest('[data-lock]');if(lk&&admin&&db){lk.disabled=true;saveWeek({locked:lk.dataset.lock==='1'}).then(()=>say(''),()=>say('The plan was not '+(lk.dataset.lock==='1'?'locked':'unlocked')+'. Check your connection and try again.')).finally(drawWeek)}
-  const h=e.target.closest('.hex');if(h)pick(h.dataset.hex)
+  const h=e.target.closest('.hex');if(h)pick(h.dataset.hex);
+  const fd=e.target.closest('[data-find]');if(fd){sel=fd.dataset.find;drawMap();$('sea').scrollIntoView({block:'nearest'})}
 });
 $('sea').addEventListener('keydown',e=>{
   const h=e.target.closest('.hex');if(!h)return;let[c,r]=h.dataset.hex.split('-').map(Number);
